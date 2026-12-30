@@ -1,0 +1,1102 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>What happens when you click a link, hop by hop</title>
+
+    <!-- ====================================================================
+         HOW THIS DECK IS PUT TOGETHER
+
+         No build step, no framework, no network at runtime. The CSS, fonts,
+         vendored reveal.js 5.2.1 and the footer helper live in the shared
+         kit one folder up (../radjokes-reveal/). This deck only holds the
+         slides, their hand-written SVG diagrams, and the local CSS below.
+
+         Serve from the parent folder:
+           cd /home/sam/shared/personal-data
+           python3 -m http.server 8766
+           # open http://localhost:8766/http-presentation/
+
+         Every diagram is an inline <svg class="diagram">. Slide 3 to 7 also
+         carry the same five-cell hop rail with one .hop-packet token whose
+         data-id is identical on every slide, so auto-animate tweens the
+         packet from cell to cell.
+         ==================================================================== -->
+
+    <link rel="stylesheet" href="../radjokes-reveal/vendor/reveal.js/dist/reset.css" />
+    <link rel="stylesheet" href="../radjokes-reveal/vendor/reveal.js/dist/reveal.css" />
+    <link rel="stylesheet" href="../radjokes-reveal/css/highlight-github.css" />
+    <link rel="stylesheet" href="../radjokes-reveal/css/radjokes-reveal.css" />
+
+    <!-- Deck-local styles: SVG diagram grammar, the hop rail, small tables. -->
+    <style>
+      /* Every diagram is one inline SVG with a viewBox. It scales to its
+         column; the classes below give it the radjokes look: 2px black
+         borders, white fill, hard black offset shadows. */
+      .reveal svg.diagram {
+        display: block;
+        width: 100%;
+        height: auto;
+      }
+      .reveal svg.diagram text {
+        font-family: "IBM Plex Mono", ui-monospace, monospace;
+        fill: #000000;
+        font-size: 13px;
+      }
+      .reveal svg.diagram .t-title {
+        font-family: "Space Mono", monospace;
+        font-weight: 700;
+        font-size: 14px;
+      }
+      .reveal svg.diagram .t-small {
+        font-size: 11px;
+      }
+      .reveal svg.diagram .t-tiny {
+        font-size: 10px;
+      }
+      .reveal svg.diagram .t-label {
+        font-family: "Space Mono", monospace;
+        font-weight: 700;
+        font-size: 10.5px;
+        letter-spacing: 1.5px;
+      }
+      .reveal svg.diagram .box {
+        fill: #ffffff;
+        stroke: #000000;
+        stroke-width: 2;
+      }
+      .reveal svg.diagram .shadow {
+        fill: #000000;
+      }
+      .reveal svg.diagram .line {
+        stroke: #000000;
+        stroke-width: 2;
+        fill: none;
+      }
+      .reveal svg.diagram .dash {
+        stroke: #000000;
+        stroke-width: 2;
+        fill: none;
+        stroke-dasharray: 5 5;
+      }
+      .reveal svg.diagram .badge {
+        fill: #ffffff;
+        stroke: #000000;
+        stroke-width: 2;
+      }
+      .reveal svg.diagram .badge-text {
+        font-family: "Space Mono", monospace;
+        font-weight: 700;
+        font-size: 10px;
+      }
+      .reveal svg.diagram .bar {
+        fill: #000000;
+      }
+      .reveal .caption {
+        font-size: 0.62em;
+        color: #333333;
+        line-height: 1.45;
+        margin-top: 0.3em;
+      }
+      .reveal .two-col svg.diagram {
+        margin-top: 0.2em;
+      }
+      .reveal .three-col {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 16px;
+        margin-top: 0.3em;
+      }
+      /* Cards are dense on this deck; keep the type a notch smaller than the
+         kit default so every slide stays inside the 960x700 canvas. */
+      .reveal .card {
+        padding: 14px 16px;
+      }
+      .reveal .card h3 {
+        font-size: 0.9em;
+        margin-bottom: 0.4em;
+      }
+      .reveal .card p {
+        font-size: 0.64em;
+        line-height: 1.45;
+      }
+      .reveal .card p + p {
+        margin-top: 0.5em;
+      }
+      .reveal .card ul {
+        margin: 0.2em 0 0.3em 0;
+      }
+      .reveal .card li {
+        font-size: 0.62em;
+        line-height: 1.4;
+        margin-bottom: 0.4em;
+      }
+      .reveal .three-col .card {
+        padding: 12px 14px;
+      }
+      .reveal .three-col .card h3 {
+        font-size: 0.82em;
+      }
+      .reveal .three-col .card p {
+        font-size: 0.58em;
+        line-height: 1.42;
+      }
+      .reveal blockquote {
+        font-size: 0.72em;
+        padding: 0.8em 1em 0.8em 1.6em;
+        margin: 0.4em 0;
+      }
+      /* The closing slide carries the longest cards plus the quote; trim a
+         notch so the drill cards clear the footer. */
+      .reveal #closing blockquote {
+        font-size: 0.68em;
+        padding: 0.65em 0.9em 0.65em 1.5em;
+      }
+      .reveal #closing .card {
+        padding: 12px 14px;
+      }
+      .reveal #closing .card li {
+        font-size: 0.59em;
+        line-height: 1.36;
+      }
+      .reveal .byline {
+        font-family: "Space Mono", monospace;
+        font-size: 0.66em;
+        margin-top: 1.1em;
+      }
+
+      /* Hop rail. Five cells, identical data-ids on slides 3 to 7; the
+         packet token sits in the active hop's cell on each slide. */
+      .reveal .hop-rail {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        gap: 10px;
+        margin-top: 0.55em;
+      }
+      .reveal .rail-cell {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        border: 2px solid #000000;
+        background: #ffffff;
+        box-shadow: 4px 4px 0 #000000;
+        padding: 5px 8px;
+        min-height: 34px;
+        box-sizing: border-box;
+      }
+      .reveal .rail-cell .rail-label {
+        font-family: "Space Mono", monospace;
+        font-weight: 700;
+        font-size: 0.42em;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+      }
+      .reveal .hop-packet {
+        font-family: "Space Mono", monospace;
+        font-weight: 700;
+        font-size: 0.4em;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        padding: 2px 6px;
+        box-shadow: 2px 2px 0 #000000;
+      }
+
+      /* Two-column latency table on the trace slide. */
+      .reveal .latency-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.5em;
+      }
+      .reveal .latency-table th {
+        font-family: "Space Mono", monospace;
+        text-align: left;
+        border-bottom: 2px solid #000000;
+        padding: 2px 6px 4px 0;
+        letter-spacing: 1px;
+      }
+      .reveal .latency-table td {
+        border-bottom: 1px solid #000000;
+        padding: 3px 6px 3px 0;
+      }
+      .reveal .latency-table td:last-child {
+        text-align: right;
+        white-space: nowrap;
+        font-weight: 700;
+      }
+
+      @media print {
+        .reveal .rail-cell,
+        .reveal .hop-packet {
+          box-shadow: none;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="reveal">
+      <div class="slides">
+
+        <!-- ================================================================
+             SLIDE 1 - TITLE
+             ================================================================ -->
+        <section id="title">
+          <span class="kicker">Web Fundamentals · Click to Bytes</span>
+          <h1>What happens when you click a link, hop by hop</h1>
+          <p class="lede">
+            One click, six hops, and the envelope each layer adds on the way
+            to the first byte.
+          </p>
+          <p class="byline">Sam Clark · cowabunga.dev</p>
+          <div class="tags">
+            <span class="tag">DNS</span>
+            <span class="tag">TCP</span>
+            <span class="tag">TLS</span>
+            <span class="tag">HTTP/1.1</span>
+            <span class="tag">Go</span>
+          </div>
+
+          <aside class="notes">
+            <p>
+              A click starts a DNS lookup, then a TCP connection, then TLS,
+              then an HTTP transaction; the browser then turns markup into
+              pixels. This deck walks the hops up to the response, one diagram
+              per hop.
+            </p>
+            <p>
+              Navigation: arrows or space to advance, Esc for the overview,
+              S for speaker notes, F for fullscreen.
+            </p>
+          </aside>
+        </section>
+
+        <!-- ================================================================
+             SLIDE 2 - THE BOX ANSWER VS THE WIRE
+             Left: an SVG with the one-liner everyone draws on top, and the
+             same trip expanded into five boxes underneath. Right: a card
+             naming the three things the one-liner leaves out.
+             ================================================================ -->
+        <section id="box-answer">
+          <span class="kicker">00 · The Box Answer</span>
+          <h2>The box answer is true, and thin.</h2>
+
+          <div class="two-col">
+            <!-- SVG: two rows. Row one is browser -> server with four words
+                 on the arrow. Row two breaks the same trip into DNS, TCP,
+                 TLS, REQ, RESP and brackets what happens before the first
+                 HTTP byte. -->
+            <svg class="diagram" viewBox="0 0 430 260" role="img" aria-label="The one-line box answer above the expanded chain of hops">
+              <defs>
+                <marker id="arr-box" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 0 L 10 5 L 0 10 z" fill="#000" />
+                </marker>
+              </defs>
+
+              <!-- THE BOX ANSWER: browser, server, one arrow, four words -->
+              <text x="8" y="14" class="t-label">THE BOX ANSWER</text>
+              <rect class="shadow" x="13" y="33" width="120" height="52" />
+              <rect class="box" x="8" y="28" width="120" height="52" />
+              <text x="68" y="59" text-anchor="middle" class="t-title">browser</text>
+              <rect class="shadow" x="315" y="33" width="110" height="52" />
+              <rect class="box" x="310" y="28" width="110" height="52" />
+              <text x="365" y="59" text-anchor="middle" class="t-title">server</text>
+              <line class="line" x1="134" y1="54" x2="304" y2="54" marker-end="url(#arr-box)" />
+              <text x="220" y="100" text-anchor="middle" class="t-small">DNS · TCP · TLS · HTTP</text>
+
+              <!-- THE WIRE: the same trip expanded into five hops -->
+              <text x="8" y="142" class="t-label">THE WIRE</text>
+              <rect class="shadow" x="11" y="165" width="66" height="42" />
+              <rect class="box" x="6" y="160" width="66" height="42" />
+              <text x="39" y="186" text-anchor="middle" class="t-title">DNS</text>
+              <line class="line" x1="74" y1="181" x2="86" y2="181" marker-end="url(#arr-box)" />
+
+              <rect class="shadow" x="93" y="165" width="66" height="42" />
+              <rect class="box" x="88" y="160" width="66" height="42" />
+              <text x="121" y="186" text-anchor="middle" class="t-title">TCP</text>
+              <line class="line" x1="156" y1="181" x2="168" y2="181" marker-end="url(#arr-box)" />
+
+              <rect class="shadow" x="175" y="165" width="66" height="42" />
+              <rect class="box" x="170" y="160" width="66" height="42" />
+              <text x="203" y="186" text-anchor="middle" class="t-title">TLS</text>
+              <line class="line" x1="238" y1="181" x2="250" y2="181" marker-end="url(#arr-box)" />
+
+              <rect class="shadow" x="257" y="165" width="66" height="42" />
+              <rect class="box" x="252" y="160" width="66" height="42" />
+              <text x="285" y="186" text-anchor="middle" class="t-title">REQ</text>
+              <line class="line" x1="320" y1="181" x2="332" y2="181" marker-end="url(#arr-box)" />
+
+              <rect class="shadow" x="339" y="165" width="66" height="42" />
+              <rect class="box" x="334" y="160" width="66" height="42" />
+              <text x="367" y="186" text-anchor="middle" class="t-title">RESP</text>
+
+              <!-- brackets: the first three hops happen before any HTTP byte -->
+              <path class="line" d="M 6 216 V 210 H 236 V 216" />
+              <text x="121" y="232" text-anchor="middle" class="t-small">DNS + TCP + TLS</text>
+              <text x="121" y="247" text-anchor="middle" class="t-small">before the first HTTP byte</text>
+
+              <path class="line" d="M 252 216 V 210 H 400 V 216" />
+              <text x="326" y="232" text-anchor="middle" class="t-small">request + response</text>
+              <text x="326" y="247" text-anchor="middle" class="t-small">one exchange</text>
+            </svg>
+
+            <div class="card">
+              <h3>What the one-liner hides</h3>
+              <p>
+                <strong>No round trips.</strong> DNS, the TCP handshake (one
+                round trip) and TLS 1.3 (one round trip) all happen before the
+                first HTTP byte.
+              </p>
+              <p>
+                <strong>No failure modes.</strong> A closed port sends an RST in
+                microseconds; a filtered host stays silent until the deadline;
+                a missing route fails at the routing table.
+              </p>
+              <p>
+                <strong>No who-proves-what.</strong> TLS authenticates the
+                server to the client. The client is anonymous by default.
+              </p>
+            </div>
+          </div>
+
+          <aside class="notes">
+            <p>
+              The one-liner is true: DNS, TCP, TLS, HTTP. What it leaves out is
+              the part the interview digs into: the round trips, the failure
+              modes, and who proves what.
+            </p>
+            <p>
+              DNS cached is 10 to 30 ms; TCP is one round trip; TLS 1.3 is one
+              round trip. Connection reuse, keep-alive, and edge termination
+              exist precisely because of that arithmetic.
+            </p>
+          </aside>
+        </section>
+
+        <!-- ================================================================
+             SLIDE 3 - HOP 1: DNS
+             data-auto-animate: the hop rail below the diagram carries the
+             same five cells and one packet token across slides 3 to 7.
+             ================================================================ -->
+        <section id="hop-1-dns" data-auto-animate data-auto-animate-id="hops">
+          <span class="kicker">Hop 1 · DNS</span>
+          <h2>The name becomes an address.</h2>
+
+          <!-- SVG: left-to-right chain browser cache -> stub resolver ->
+               recursive resolver -> root -> TLD -> authoritative. Numbered
+               arrows on the forward path; a return path under the boxes
+               brings the A/AAAA answer back with its TTL. -->
+          <svg class="diagram" viewBox="0 0 900 250" role="img" aria-label="DNS lookup walk from browser cache to authoritative nameserver and back">
+            <defs>
+              <marker id="arr-dns" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                <path d="M 0 0 L 10 5 L 0 10 z" fill="#000" />
+              </marker>
+            </defs>
+
+            <!-- node 1: browser cache -->
+            <rect class="shadow" x="11" y="69" width="106" height="58" />
+            <rect class="box" x="6" y="64" width="106" height="58" />
+            <text x="59" y="88" text-anchor="middle" class="t-title">browser</text>
+            <text x="59" y="104" text-anchor="middle" class="t-small">cache</text>
+
+            <!-- node 2: stub resolver -->
+            <rect class="shadow" x="167" y="69" width="118" height="58" />
+            <rect class="box" x="162" y="64" width="118" height="58" />
+            <text x="221" y="88" text-anchor="middle" class="t-title">stub resolver</text>
+            <text x="221" y="104" text-anchor="middle" class="t-small">OS cache</text>
+
+            <!-- node 3: recursive resolver -->
+            <rect class="shadow" x="335" y="69" width="130" height="58" />
+            <rect class="box" x="330" y="64" width="130" height="58" />
+            <text x="395" y="88" text-anchor="middle" class="t-title">recursive</text>
+            <text x="395" y="104" text-anchor="middle" class="t-title">resolver</text>
+
+            <!-- nodes 4 to 6: the hierarchy the resolver walks -->
+            <rect class="shadow" x="515" y="69" width="76" height="58" />
+            <rect class="box" x="510" y="64" width="76" height="58" />
+            <text x="548" y="97" text-anchor="middle" class="t-title">root</text>
+
+            <rect class="shadow" x="641" y="69" width="76" height="58" />
+            <rect class="box" x="636" y="64" width="76" height="58" />
+            <text x="674" y="97" text-anchor="middle" class="t-title">TLD</text>
+
+            <rect class="shadow" x="767" y="69" width="132" height="58" />
+            <rect class="box" x="762" y="64" width="132" height="58" />
+            <text x="828" y="97" text-anchor="middle" class="t-title">authoritative</text>
+
+            <!-- forward arrows with numbered badges -->
+            <line class="line" x1="114" y1="93" x2="160" y2="93" marker-end="url(#arr-dns)" />
+            <circle class="badge" cx="137" cy="93" r="11" />
+            <text x="137" y="97" text-anchor="middle" class="badge-text">1</text>
+            <text x="137" y="140" text-anchor="middle" class="t-small">name lookup</text>
+
+            <line class="line" x1="282" y1="93" x2="328" y2="93" marker-end="url(#arr-dns)" />
+            <circle class="badge" cx="305" cy="93" r="11" />
+            <text x="305" y="97" text-anchor="middle" class="badge-text">2</text>
+            <text x="305" y="140" text-anchor="middle" class="t-small">RD=1 · UDP/53</text>
+
+            <line class="line" x1="462" y1="93" x2="508" y2="93" marker-end="url(#arr-dns)" />
+            <circle class="badge" cx="485" cy="93" r="11" />
+            <text x="485" y="97" text-anchor="middle" class="badge-text">3</text>
+            <text x="485" y="140" text-anchor="middle" class="t-small">query</text>
+
+            <line class="line" x1="588" y1="93" x2="634" y2="93" marker-end="url(#arr-dns)" />
+            <circle class="badge" cx="611" cy="93" r="11" />
+            <text x="611" y="97" text-anchor="middle" class="badge-text">4</text>
+            <text x="611" y="140" text-anchor="middle" class="t-small">referral</text>
+
+            <line class="line" x1="714" y1="93" x2="760" y2="93" marker-end="url(#arr-dns)" />
+            <circle class="badge" cx="737" cy="93" r="11" />
+            <text x="737" y="97" text-anchor="middle" class="badge-text">5</text>
+            <text x="737" y="140" text-anchor="middle" class="t-small">referral</text>
+
+            <!-- return path: authoritative answer back to the recursive
+                 resolver, cached for the TTL in each record -->
+            <path class="line" d="M 828 124 V 196 Q 828 204 820 204 H 403 Q 395 204 395 196 V 130" marker-end="url(#arr-dns)" />
+            <circle class="badge" cx="612" cy="204" r="11" />
+            <text x="612" y="208" text-anchor="middle" class="badge-text">6</text>
+            <text x="612" y="228" text-anchor="middle" class="t-small">answer: A / AAAA + TTL</text>
+          </svg>
+          <p class="caption">
+            Browser and OS cache first, so repeat visits skip the walk. Cached
+            answer 10–30 ms; cold lookup 20–120 ms, the first RTT of the click.
+            One failure mode: NXDOMAIN, cached too, bounded by the SOA minimum TTL.
+          </p>
+
+          <!-- HOP RAIL: the packet token lives in the DNS cell here. -->
+          <div class="hop-rail" aria-hidden="true">
+            <div class="rail-cell" data-id="rail-dns">
+              <span class="rail-label">DNS</span>
+              <span class="token hop-packet" data-id="hop-packet">packet</span>
+            </div>
+            <div class="rail-cell" data-id="rail-tcp"><span class="rail-label">TCP</span></div>
+            <div class="rail-cell" data-id="rail-tls"><span class="rail-label">TLS</span></div>
+            <div class="rail-cell" data-id="rail-http"><span class="rail-label">Request</span></div>
+            <div class="rail-cell" data-id="rail-response"><span class="rail-label">Response</span></div>
+          </div>
+
+          <aside class="notes">
+            <p>
+              The browser asks the OS resolver for the hostname; the OS checks
+              its cache, then asks the configured resolver (often DoH or DoT
+              today, so the lookup itself is encrypted).
+            </p>
+            <p>
+              The resolver walks the hierarchy only if it must: root servers
+              point to the TLD servers, which point to the domain's
+              authoritative nameservers, which return the A/AAAA record with a
+              TTL. The stub sends a recursive query with RD set over UDP/53;
+              TCP only if the response is truncated.
+            </p>
+            <p>
+              Against the project target, cowabunga.dev came back as two A and
+              two AAAA addresses in about 59 ms. At this point you have an IP
+              address and nothing else.
+            </p>
+            <p>
+              Failure mode: NXDOMAIN is cached too, bounded by the SOA minimum
+              TTL, so repeated misses for a real NXDOMAIN do not become a
+              per-request RTT tax.
+            </p>
+          </aside>
+        </section>
+
+        <!-- ================================================================
+             SLIDE 4 - HOP 2: TCP
+             ================================================================ -->
+        <section id="hop-2-tcp" data-auto-animate data-auto-animate-id="hops">
+          <span class="kicker">Hop 2 · TCP</span>
+          <h2>One syscall, three packets.</h2>
+
+          <div class="two-col">
+            <!-- SVG: two lifelines, three packets (SYN, SYN-ACK, ACK), one
+                 RTT bracket from SYN sent to SYN-ACK received. -->
+            <svg class="diagram" viewBox="0 0 430 270" role="img" aria-label="TCP three-way handshake timeline between client and server">
+              <defs>
+                <marker id="arr-tcp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                  <path d="M 0 0 L 10 5 L 0 10 z" fill="#000" />
+                </marker>
+              </defs>
+
+              <!-- lifelines: time runs down -->
+              <text x="110" y="26" text-anchor="middle" class="t-title">client</text>
+              <text x="330" y="26" text-anchor="middle" class="t-title">server</text>
+              <line class="dash" x1="110" y1="40" x2="110" y2="236" />
+              <line class="dash" x1="330" y1="40" x2="330" y2="236" />
+
+              <!-- packet 1: SYN -->
+              <line class="line" x1="110" y1="64" x2="326" y2="64" marker-end="url(#arr-tcp)" />
+              <text x="220" y="56" text-anchor="middle" class="t-small">SYN</text>
+
+              <!-- packet 2: SYN-ACK -->
+              <line class="line" x1="330" y1="112" x2="114" y2="112" marker-end="url(#arr-tcp)" />
+              <text x="220" y="104" text-anchor="middle" class="t-small">SYN-ACK</text>
+
+              <!-- packet 3: ACK -->
+              <line class="line" x1="110" y1="160" x2="326" y2="160" marker-end="url(#arr-tcp)" />
+              <text x="220" y="152" text-anchor="middle" class="t-small">ACK</text>
+
+              <!-- one round trip: SYN sent to SYN-ACK received -->
+              <path class="line" d="M 68 64 H 76 V 112 H 68" />
+              <text x="54" y="88" text-anchor="middle" class="t-tiny" transform="rotate(-90 54 88)">1 RTT</text>
+
+              <!-- what userland sees -->
+              <text x="220" y="206" text-anchor="middle" class="t-small">kernel does all three under one connect() syscall</text>
+              <text x="220" y="224" text-anchor="middle" class="t-small">userland gets a net.Conn, or a typed error</text>
+            </svg>
+
+            <div class="card">
+              <h3>How it fails: the timing is the diagnosis</h3>
+              <ul>
+                <li>
+                  <strong>Closed port</strong> → kernel RST →
+                  <code>ECONNREFUSED</code> in microseconds.
+                </li>
+                <li>
+                  <strong>Filtered host</strong> → silence → context deadline.
+                  <code>errors.Is(err, context.DeadlineExceeded)</code> is true
+                  even when it prints "i/o timeout".
+                </li>
+                <li>
+                  <strong>No route</strong> → <code>ENETUNREACH</code> in ~50 µs:
+                  a routing-table verdict, not a remote RST.
+                </li>
+              </ul>
+              <p>
+                Duration is meaningful even when the error is non-nil. The
+                context is the one deadline; the dialer carries none of its own.
+              </p>
+            </div>
+          </div>
+
+          <!-- HOP RAIL: packet moves to TCP. -->
+          <div class="hop-rail" aria-hidden="true">
+            <div class="rail-cell" data-id="rail-dns"><span class="rail-label">DNS</span></div>
+            <div class="rail-cell" data-id="rail-tcp">
+              <span class="rail-label">TCP</span>
+              <span class="token hop-packet" data-id="hop-packet">packet</span>
+            </div>
+            <div class="rail-cell" data-id="rail-tls"><span class="rail-label">TLS</span></div>
+            <div class="rail-cell" data-id="rail-http"><span class="rail-label">Request</span></div>
+            <div class="rail-cell" data-id="rail-response"><span class="rail-label">Response</span></div>
+          </div>
+
+          <aside class="notes">
+            <p>
+              net.DialContext(ctx, "tcp", addr) is the whole dial. The kernel
+              does SYN, SYN-ACK, ACK underneath one syscall; userland gets a
+              readable and writable net.Conn or a typed error.
+            </p>
+            <p>
+              The context is the only deadline; a bare dialer avoids two
+              conflicting clocks. Record the duration even when the error is
+              non-nil: a refusal that took 0.2 ms and a timeout that took
+              400 ms are different diagnoses.
+            </p>
+            <p>
+              Three failure classes: closed port sends a kernel RST and
+              ECONNREFUSED in microseconds; a filtered host goes silent until
+              the context deadline; no route fails with ENETUNREACH in about
+              50 µs, fast like a refusal but a routing-table verdict rather
+              than a remote one.
+            </p>
+          </aside>
+        </section>
+
+        <!-- ================================================================
+             SLIDE 5 - HOP 3: TLS
+             Full-width handshake timeline on top, three short cards below.
+             ================================================================ -->
+        <section id="hop-3-tls" data-auto-animate data-auto-animate-id="hops">
+          <span class="kicker">Hop 3 · TLS</span>
+          <h2>A certificate is a public claim.</h2>
+
+          <!-- SVG: client and server lifelines. ClientHello out, server flight
+               back (ServerHello + certificate + key share, then
+               CertificateVerify + Finished), client Finished out. A 1 RTT
+               bracket sits beside the server lifeline. -->
+          <svg class="diagram" viewBox="0 0 900 200" role="img" aria-label="TLS handshake sequence between client and server">
+            <defs>
+              <marker id="arr-tls" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                <path d="M 0 0 L 10 5 L 0 10 z" fill="#000" />
+              </marker>
+            </defs>
+
+            <!-- lifelines -->
+            <text x="130" y="18" text-anchor="middle" class="t-title">client</text>
+            <text x="770" y="18" text-anchor="middle" class="t-title">server</text>
+            <line class="dash" x1="130" y1="30" x2="130" y2="186" />
+            <line class="dash" x1="770" y1="30" x2="770" y2="186" />
+
+            <!-- 1: ClientHello -->
+            <line class="line" x1="134" y1="54" x2="766" y2="54" marker-end="url(#arr-tls)" />
+            <text x="146" y="46" class="t-small">ClientHello: cipher suites, key share</text>
+
+            <!-- 2: ServerHello + certificate chain + key share -->
+            <line class="line" x1="770" y1="96" x2="138" y2="96" marker-end="url(#arr-tls)" />
+            <text x="756" y="88" text-anchor="end" class="t-small">ServerHello: certificate chain, key share</text>
+
+            <!-- 3: CertificateVerify + Finished (server flight) -->
+            <line class="line" x1="770" y1="138" x2="138" y2="138" marker-end="url(#arr-tls)" />
+            <text x="756" y="130" text-anchor="end" class="t-small">CertificateVerify + Finished: signature over the transcript</text>
+
+            <!-- 4: client Finished, then encrypted application bytes -->
+            <line class="line" x1="134" y1="180" x2="766" y2="180" marker-end="url(#arr-tls)" />
+            <text x="146" y="172" class="t-small">Finished: encrypted HTTP bytes flow from here</text>
+
+            <!-- 1 RTT bracket on the right of the server lifeline -->
+            <path class="line" d="M 838 54 H 828 V 138 H 838" />
+            <text x="856" y="96" text-anchor="middle" class="t-tiny" transform="rotate(-90 856 96)">1 RTT · TLS 1.3</text>
+          </svg>
+
+          <div class="three-col">
+            <div class="card">
+              <h3>A public claim</h3>
+              <p>
+                The chain is leaf → intermediates → root in the OS trust store,
+                and the hostname must match the SAN. Here: leaf
+                <code>CN=cowabunga.dev</code> → GTS WE1 → GTS Root R4 → GlobalSign.
+              </p>
+            </div>
+            <div class="card">
+              <h3>A live proof</h3>
+              <p>
+                <code>CertificateVerify</code> is a signature with the leaf's
+                private key over the handshake transcript: only the key holder
+                can make it, and it is bound to this handshake, not replayable.
+              </p>
+            </div>
+            <div class="card">
+              <h3>Local trust</h3>
+              <p>
+                <code>/etc/ssl/certs/ca-certificates.crt</code> on Debian, 112
+                roots: configured, not discovered on the wire. The client is
+                anonymous by default; mTLS is the mirror image.
+              </p>
+            </div>
+          </div>
+
+          <!-- HOP RAIL: packet moves to TLS. -->
+          <div class="hop-rail" aria-hidden="true">
+            <div class="rail-cell" data-id="rail-dns"><span class="rail-label">DNS</span></div>
+            <div class="rail-cell" data-id="rail-tcp"><span class="rail-label">TCP</span></div>
+            <div class="rail-cell" data-id="rail-tls">
+              <span class="rail-label">TLS</span>
+              <span class="token hop-packet" data-id="hop-packet">packet</span>
+            </div>
+            <div class="rail-cell" data-id="rail-http"><span class="rail-label">Request</span></div>
+            <div class="rail-cell" data-id="rail-response"><span class="rail-label">Response</span></div>
+          </div>
+
+          <aside class="notes">
+            <p>
+              TLS does not upgrade the transport; it sits inside the TCP
+              stream. ServerName is the hostname from the URL; the IP is only
+              what was dialled, and the name check happens on the certificate.
+            </p>
+            <p>
+              A certificate is a public claim. CertificateVerify turns it into
+              a live proof that the holder of the private key is on the other
+              end of this connection. Both sides derive symmetric session keys
+              via ECDHE; the secret is never transmitted. TLS 1.3 takes one
+              round trip.
+            </p>
+            <p>
+              The trust store is local and configured, not discovered on the
+              wire. Encryption is to someone; authenticated means this someone.
+              The client is anonymous by default; mTLS is the mirror image.
+            </p>
+          </aside>
+        </section>
+
+        <!-- ================================================================
+             SLIDE 6 - HOP 4: THE REQUEST
+             Left: the literal request bytes. Right: SVG of the packet
+             leaving inside the TLS stream. Below: the Host callout.
+             ================================================================ -->
+        <section id="hop-4-request" data-auto-animate data-auto-animate-id="hops">
+          <span class="kicker">Hop 4 · HTTP Request</span>
+          <h2>The request is text with rules.</h2>
+
+          <div class="two-col">
+            <!-- CRLF is shown literally as \r\n so the line discipline is
+                 visible; the last line is the blank line that ends headers. -->
+            <pre><code class="language-http" data-trim>
+GET / HTTP/1.1\r\n
+Host: cowabunga.dev\r\n
+User-Agent: a-browser\r\n
+Accept: */*\r\n
+Accept-Encoding: gzip\r\n
+Connection: close\r\n
+\r\n
+</code></pre>
+
+            <!-- SVG: browser -> server, a packet carrying the request line
+                 and Host mid-flight on the encrypted stream. -->
+            <svg class="diagram" viewBox="0 0 430 230" role="img" aria-label="HTTP request packet leaving the browser toward the server">
+              <defs>
+                <marker id="arr-req" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                  <path d="M 0 0 L 10 5 L 0 10 z" fill="#000" />
+                </marker>
+              </defs>
+
+              <!-- browser and server -->
+              <rect class="shadow" x="13" y="89" width="110" height="56" />
+              <rect class="box" x="8" y="84" width="110" height="56" />
+              <text x="63" y="117" text-anchor="middle" class="t-title">browser</text>
+
+              <rect class="shadow" x="317" y="89" width="110" height="56" />
+              <rect class="box" x="312" y="84" width="110" height="56" />
+              <text x="367" y="117" text-anchor="middle" class="t-title">server</text>
+
+              <!-- the stream the bytes ride on -->
+              <line class="line" x1="122" y1="112" x2="308" y2="112" marker-end="url(#arr-req)" />
+
+              <!-- the packet: request line + Host header -->
+              <rect class="shadow" x="156" y="46" width="128" height="52" />
+              <rect class="box" x="152" y="42" width="128" height="52" />
+              <text x="216" y="64" text-anchor="middle" class="t-small">GET / HTTP/1.1</text>
+              <text x="216" y="82" text-anchor="middle" class="t-small">Host: cowabunga.dev</text>
+
+              <text x="215" y="152" text-anchor="middle" class="t-small">encrypted bytes inside the TCP stream</text>
+              <text x="215" y="182" text-anchor="middle" class="t-small">one IP, many names:</text>
+              <text x="215" y="198" text-anchor="middle" class="t-small">Host tells the edge which one</text>
+              <text x="215" y="220" text-anchor="middle" class="t-tiny">the #fragment never leaves the browser</text>
+            </svg>
+          </div>
+
+          <div class="callout">
+            Host is not optional in HTTP/1.1: one IP answers for many names, and
+            Host picks which one.
+          </div>
+
+          <!-- HOP RAIL: packet moves to Request. -->
+          <div class="hop-rail" aria-hidden="true">
+            <div class="rail-cell" data-id="rail-dns"><span class="rail-label">DNS</span></div>
+            <div class="rail-cell" data-id="rail-tcp"><span class="rail-label">TCP</span></div>
+            <div class="rail-cell" data-id="rail-tls"><span class="rail-label">TLS</span></div>
+            <div class="rail-cell" data-id="rail-http">
+              <span class="rail-label">Request</span>
+              <span class="token hop-packet" data-id="hop-packet">packet</span>
+            </div>
+            <div class="rail-cell" data-id="rail-response"><span class="rail-label">Response</span></div>
+          </div>
+
+          <aside class="notes">
+            <p>
+              The request line is method, path plus query, version: GET /
+              HTTP/1.1. Headers that earn their place: Host, User-Agent,
+              Accept, Accept-Encoding: gzip, Connection: close.
+            </p>
+            <p>
+              Host is not optional in HTTP/1.1; it is how virtual hosting works
+              on a shared IP. The URL's hostname reappears here after TLS
+              already used it. CRLF after every header line, and a blank line
+              that ends the headers.
+            </p>
+            <p>
+              The #fragment never leaves the browser: the request line carries
+              the path only, the host rides in the Host header. In HTTP/2 and
+              HTTP/3 the same parts become pseudo-headers: :method, :path,
+              :authority, :scheme.
+            </p>
+            <p>
+              How to know it is right: the server answers with a status line,
+              so the request was parseable.
+            </p>
+          </aside>
+        </section>
+
+        <!-- ================================================================
+             SLIDE 7 - HOP 5: THE RESPONSE
+             Top: response head in code plus a short card. Bottom: SVG of the
+             three ways a body ends.
+             ================================================================ -->
+        <section id="hop-5-response" data-auto-animate data-auto-animate-id="hops">
+          <span class="kicker">Hop 5 · HTTP Response</span>
+          <h2>A body has three possible endings.</h2>
+
+          <div class="two-col">
+            <pre><code class="language-http" data-trim>
+HTTP/1.1 200 OK
+Content-Type: text/html
+Content-Encoding: gzip
+Content-Length: N
+
+...body bytes...
+</code></pre>
+
+            <div class="card">
+              <h3>Read the framing first</h3>
+              <ul>
+                <li>Status line, headers, blank line; names are case-insensitive.</li>
+                <li>
+                  Framing before compression: reassemble a chunked body, then
+                  gunzip it whole.
+                </li>
+              </ul>
+            </div>
+          </div>
+
+          <!-- SVG: three stacked rows, one per body framing. Row 1 a fixed
+               length bar; row 2 a sequence of hex-size / chunk boxes ending
+               in a zero-size chunk; row 3 an open stream ending at EOF. -->
+          <svg class="diagram" viewBox="0 0 900 196" role="img" aria-label="Three ways an HTTP response body ends: Content-Length, chunked, connection close">
+            <!-- ROW 1: Content-Length -->
+            <text x="8" y="38" class="t-title">Content-Length: N</text>
+            <rect class="shadow" x="188" y="23" width="424" height="32" />
+            <rect class="box" x="184" y="18" width="424" height="32" />
+            <text x="196" y="39" class="t-small">body bytes</text>
+            <line class="line" x1="608" y1="12" x2="608" y2="56" />
+            <text x="626" y="39" class="t-small">read exactly N bytes, done</text>
+
+            <!-- ROW 2: chunked -->
+            <text x="8" y="102" class="t-title">chunked</text>
+            <rect class="shadow" x="188" y="87" width="48" height="32" />
+            <rect class="box" x="184" y="82" width="48" height="32" />
+            <text x="208" y="103" text-anchor="middle" class="t-small">hex</text>
+
+            <rect class="shadow" x="244" y="87" width="88" height="32" />
+            <rect class="box" x="240" y="82" width="88" height="32" />
+            <text x="284" y="103" text-anchor="middle" class="t-small">chunk</text>
+
+            <rect class="shadow" x="344" y="87" width="48" height="32" />
+            <rect class="box" x="340" y="82" width="48" height="32" />
+            <text x="364" y="103" text-anchor="middle" class="t-small">hex</text>
+
+            <rect class="shadow" x="400" y="87" width="88" height="32" />
+            <rect class="box" x="396" y="82" width="88" height="32" />
+            <text x="440" y="103" text-anchor="middle" class="t-small">chunk</text>
+
+            <rect class="shadow" x="496" y="87" width="44" height="32" />
+            <rect class="box" x="492" y="82" width="44" height="32" />
+            <text x="514" y="103" text-anchor="middle" class="t-small">0</text>
+
+            <text x="556" y="94" class="t-small">size line, chunk, CRLF, repeat,</text>
+            <text x="556" y="110" class="t-small">then a zero-size chunk ends the body</text>
+
+            <!-- ROW 3: connection close -->
+            <text x="8" y="166" class="t-title">connection: close</text>
+            <path class="box" d="M 184 146 H 600 V 178 H 184 Z" />
+            <line class="dash" x1="600" y1="146" x2="600" y2="178" />
+            <text x="612" y="168" class="t-small">EOF</text>
+            <text x="656" y="168" class="t-small">read until the connection closes</text>
+          </svg>
+
+          <!-- HOP RAIL: packet moves to Response. -->
+          <div class="hop-rail" aria-hidden="true">
+            <div class="rail-cell" data-id="rail-dns"><span class="rail-label">DNS</span></div>
+            <div class="rail-cell" data-id="rail-tcp"><span class="rail-label">TCP</span></div>
+            <div class="rail-cell" data-id="rail-tls"><span class="rail-label">TLS</span></div>
+            <div class="rail-cell" data-id="rail-http"><span class="rail-label">Request</span></div>
+            <div class="rail-cell" data-id="rail-response">
+              <span class="rail-label">Response</span>
+              <span class="token hop-packet" data-id="hop-packet">packet</span>
+            </div>
+          </div>
+
+          <aside class="notes">
+            <p>
+              The status line is version, status code, reason phrase. Headers
+              run until the blank line; names are case-insensitive. Values that
+              matter: Content-Length, Transfer-Encoding, Content-Encoding,
+              Content-Type.
+            </p>
+            <p>
+              Three body framings: Content-Length: N means read exactly N
+              bytes. Transfer-Encoding: chunked means a hex size line, chunk,
+              CRLF, repeat, terminated by a zero-size chunk. Neither means read
+              until EOF, and Connection: close makes that legal.
+            </p>
+            <p>
+              Compression happens after framing: a chunked response can also be
+              gzip. Decompress the reassembled body, not each chunk. A wire
+              client that reads before it knows which framing it is looking at
+              is reading blindly; a naive "read until the buffer is empty"
+              reader breaks on a keep-alive connection.
+            </p>
+          </aside>
+        </section>
+
+        <!-- ================================================================
+             SLIDE 8 - HOP 6: THE TRACE
+             Left: waterfall SVG with the TTFB bracket. Right: latency table
+             card plus the trace card. No hop rail on this slide: the six hops
+             are done, and the trace is the summary.
+             ================================================================ -->
+        <section id="hop-6-trace">
+          <span class="kicker">Hop 6 · The Trace</span>
+          <h2>The trace says where the time went.</h2>
+
+          <div class="two-col">
+            <!-- SVG: six staggered bars for resolve, dial, handshake,
+                 request, response, render. The TTFB bracket runs from the
+                 click to the vertical tick where the response bar starts. -->
+            <svg class="diagram" viewBox="0 0 430 250" role="img" aria-label="Waterfall of the six timed phases with a TTFB bracket">
+              <!-- TTFB bracket -->
+              <path class="line" d="M 104 42 V 34 H 306 V 42" />
+              <text x="205" y="24" text-anchor="middle" class="t-small">TTFB: click → first response byte</text>
+
+              <!-- phase labels, right-aligned -->
+              <text x="96" y="66" text-anchor="end" class="t-small">resolve</text>
+              <text x="96" y="96" text-anchor="end" class="t-small">dial</text>
+              <text x="96" y="126" text-anchor="end" class="t-small">handshake</text>
+              <text x="96" y="156" text-anchor="end" class="t-small">request</text>
+              <text x="96" y="186" text-anchor="end" class="t-small">response</text>
+              <text x="96" y="216" text-anchor="end" class="t-small">render</text>
+
+              <!-- bars, staggered left to right -->
+              <rect class="bar" x="104" y="52" width="58" height="18" />
+              <rect class="bar" x="166" y="82" width="46" height="18" />
+              <rect class="bar" x="216" y="112" width="52" height="18" />
+              <rect class="bar" x="272" y="142" width="30" height="18" />
+              <rect class="bar" x="306" y="172" width="64" height="18" />
+              <rect class="bar" x="374" y="202" width="34" height="18" />
+
+              <!-- first response byte: where the TTFB bracket stops -->
+              <line class="dash" x1="306" y1="44" x2="306" y2="234" />
+              <text x="306" y="246" text-anchor="middle" class="t-tiny">first byte</text>
+            </svg>
+
+            <div>
+              <div class="card">
+                <h3>Latency arithmetic</h3>
+                <table class="latency-table">
+                  <tr><th>leg</th><th>cost</th></tr>
+                  <tr><td>DNS, cached</td><td>10–30 ms</td></tr>
+                  <tr><td>TCP handshake</td><td>1 RTT</td></tr>
+                  <tr><td>TLS 1.3</td><td>1 RTT</td></tr>
+                  <tr><td>Europe to Europe RTT</td><td>tens of ms</td></tr>
+                  <tr><td>Trans-Atlantic RTT</td><td>100 ms +</td></tr>
+                </table>
+                <p style="margin-top: 0.6em">
+                  Reuse, keep-alive and edge termination exist because of this.
+                </p>
+              </div>
+              <div class="card" style="margin-top: 14px">
+                <p>
+                  <strong>The trace.</strong> One context, one deadline for the
+                  whole click, passed to every hop. <code>Trace.Do</code>
+                  records each phase's name, time and error, even on failure.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <aside class="notes">
+            <p>
+              Trace.Do wraps each hop: it records the phase name, the elapsed
+              duration, and the error, even when the hop fails. Timings are
+              data, not logging. Total is the sum of every phase, and the
+              phase table is the answer to "where did the time go".
+            </p>
+            <p>
+              The full trip against the project target: resolve, dial,
+              handshake, request, response, render. TTFB is the click to the
+              first response byte: DNS, dial, TLS and the server's think time.
+            </p>
+            <p>
+              Latency arithmetic, say it out loud: DNS 10 to 30 ms cached; TCP
+              one round trip; TLS 1.3 one round trip. One Europe-to-Europe
+              round trip is tens of milliseconds; one trans-Atlantic round trip
+              is 100 ms plus.
+            </p>
+          </aside>
+        </section>
+
+        <!-- ================================================================
+             SLIDE 9 - CLOSING
+             The one-sentence interview version, then the two drill cards.
+             ================================================================ -->
+        <section id="closing">
+          <span class="kicker">Closing · The Interview Version</span>
+          <h2>The one-sentence version, and the drill.</h2>
+
+          <blockquote>
+            <p>
+              DNS translates the name to an IP; IP routes packets to that
+              address; TCP turns packet flow into a reliable byte stream; TLS
+              wraps that stream in an authenticated, encrypted channel;
+              "upgrade" is really just a new pair of headers around the same
+              bytes.
+            </p>
+          </blockquote>
+
+          <div class="two-col">
+            <div class="card">
+              <h3>What is sent with the HTTP request?</h3>
+              <ul>
+                <li class="fragment">Request line: method, path + query, version.</li>
+                <li class="fragment">
+                  <code>Host</code>, <code>User-Agent</code>, <code>Accept</code>,
+                  <code>Accept-Encoding</code>, <code>Connection</code>,
+                  <code>Cookie</code>, <code>Origin</code>,
+                  <code>Authorization</code> when they apply.
+                </li>
+                <li class="fragment">
+                  POST adds a body; the <code>#fragment</code> never leaves the
+                  browser.
+                </li>
+              </ul>
+            </div>
+            <div class="card">
+              <h3>What is in a DNS request?</h3>
+              <ul>
+                <li class="fragment">Header: id plus flags RD, AD, CD.</li>
+                <li class="fragment">Question: QNAME, QTYPE, QCLASS IN.</li>
+                <li class="fragment">
+                  Stub to recursive resolver over UDP/53, RD=1; TCP only if
+                  truncated.
+                </li>
+                <li class="fragment">
+                  Answers carry a TTL; NXDOMAIN is cached too (SOA minimum).
+                </li>
+              </ul>
+            </div>
+          </div>
+
+          <aside class="notes">
+            <p>
+              This is the sentence to leave on the board. Say it once, then
+              walk the deck back to front to check it: DNS, TCP, TLS, request,
+              response, trace.
+            </p>
+            <p>
+              Drill: what is sent with the HTTP request, and what is in a DNS
+              request. Answer both out loud before clicking through the
+              fragments.
+            </p>
+            <p>
+              Probes: where does the TTL live (in each answer record, and in
+              the SOA for negatives); why does a CDN need a CNAME; what does
+              304 mean (conditional request matched, send the cached copy);
+              what does Host do at the edge (picks the vhost and the cache
+              route).
+            </p>
+          </aside>
+        </section>
+
+      </div>
+    </div>
+
+    <!-- SCRIPTS: core first, then plugins, then the kit helper, then
+         Reveal.initialize() with the plugins listed. -->
+    <script src="../radjokes-reveal/vendor/reveal.js/dist/reveal.js"></script>
+    <script src="../radjokes-reveal/vendor/reveal.js/plugin/notes/notes.js"></script>
+    <script src="../radjokes-reveal/vendor/reveal.js/plugin/highlight/highlight.js"></script>
+    <script src="../radjokes-reveal/js/radjokes-reveal.js"></script>
+    <script>
+      Reveal.initialize({
+        width: 960,
+        height: 700,
+        margin: 0.06,
+        transition: "slide",
+        hash: true,
+        slideNumber: "c/t",
+        center: false,
+        autoAnimateDuration: 0.7,
+        plugins: [RevealNotes, RevealHighlight]
+      });
+    </script>
+  </body>
+</html>

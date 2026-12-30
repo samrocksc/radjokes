@@ -5,6 +5,15 @@ module.exports = function(eleventyConfig) {
   // Pass through static assets
   eleventyConfig.addPassthroughCopy("src/assets/");
   eleventyConfig.addPassthroughCopy("src/service-worker.js");
+  // Slides: pass deck folders and the shared reveal kit through untouched
+  // (they link to each other via ../radjokes-reveal/ paths). Only
+  // src/slides/index.html is a template.
+  eleventyConfig.addPassthroughCopy("src/slides/event-loop");
+  eleventyConfig.addPassthroughCopy("src/slides/http");
+  eleventyConfig.addPassthroughCopy("src/slides/radjokes-reveal");
+  eleventyConfig.ignores.add("src/slides/event-loop/**");
+  eleventyConfig.ignores.add("src/slides/http/**");
+  eleventyConfig.ignores.add("src/slides/radjokes-reveal/**");
   
   // Create a collection for blog posts
   eleventyConfig.addCollection("blogPosts", function(collectionApi) {

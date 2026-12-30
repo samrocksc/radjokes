@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>The Event Loop — a reveal.js deck</title>
+
+    <!-- ====================================================================
+         HOW A REVEAL.JS PAGE IS PUT TOGETHER
+
+         There is no build step and no framework. This single HTML file is
+         the whole deck. It loads three things:
+
+           1. reset.css     - normalises browser defaults
+           2. reveal.css    - reveal's layout + behaviour CSS
+           3. our theme     - radjokes-reveal.css, loaded LAST so it wins
+
+           The CSS, fonts, reveal.js copy and helper script live in the
+           radjokes-reveal kit one folder up (../radjokes-reveal/). This deck
+           only holds its own slides, so serve from the parent folder:
+            cd /home/sam/shared/personal-data && python3 -m http.server 8765
+
+         Then at the bottom, reveal.js + optional plugins, then one call to
+         Reveal.initialize(). All files are local (vendored), so the deck
+         works offline and can be opened straight from disk.
+         ==================================================================== -->
+
+    <link rel="stylesheet" href="../radjokes-reveal/vendor/reveal.js/dist/reset.css" />
+    <link rel="stylesheet" href="../radjokes-reveal/vendor/reveal.js/dist/reveal.css" />
+    <!-- highlight.js theme (pinned 11.11.1 GitHub light, vendored from cdnjs).
+         Order matters: this file colours the hljs-* token classes, then
+         radjokes-reveal.css loads last and keeps only the frame (2px border,
+         hard shadow, white card, font). The theme's own backgrounds and
+         padding are overridden by .reveal pre code in the radjokes theme. -->
+    <link rel="stylesheet" href="../radjokes-reveal/css/highlight-github.css" />
+    <link rel="stylesheet" href="../radjokes-reveal/css/radjokes-reveal.css" />
+  </head>
+
+  <body>
+    <!-- ====================================================================
+         THE DECK
+
+         `.reveal` > `.slides` holds every slide.
+
+         A slide is just a <section>. Top-level sections are HORIZONTAL
+         slides; a <section> containing more <section>s becomes a VERTICAL
+         stack (arrow down moves into it). Order in the file is order on
+         screen.
+
+         Useful attributes on a <section>:
+           data-auto-animate   - tween matching data-id elements from the
+                                 previous slide (see the diagram slides)
+           data-transition     - per-slide override (slide, fade, zoom, none)
+           data-background     - per-slide background colour/image
+           class="title-slide" - any class you want to style in the theme
+         ==================================================================== -->
+    <div class="reveal">
+      <div class="slides">
+
+        <!-- ================================================================
+             SLIDE 1 — TITLE
+             ================================================================ -->
+        <section id="title">
+          <span class="kicker">JavaScript Runtime · Deep Dive</span>
+          <h1>The Event Loop</h1>
+          <p class="lede">
+            One thread, two queues, and the rules that decide what runs next.
+          </p>
+          <div class="tags">
+            <span class="tag">JavaScript</span>
+            <span class="tag">Runtime</span>
+            <span class="tag">Reveal.js</span>
+          </div>
+
+          <!-- SPEAKER NOTES
+               `<aside class="notes">` is invisible on the slide and shown in
+               the speaker view. Press S in the deck to open it. This is the
+               cheapest teaching tool in reveal.js: the audience sees the
+               slide, you see the script. -->
+          <aside class="notes">
+            <p>
+              This deck has two tracks running at once. On the surface it
+              explains the JavaScript event loop. In the source it explains
+              how each reveal.js feature works, so opening index.html next to
+              the slide is the lesson.
+            </p>
+            <p>
+              Navigation: arrows or space to advance, Esc for the slide
+              overview, S for speaker notes, F for fullscreen.
+            </p>
+          </aside>
+        </section>
+
+        <!-- ================================================================
+             SLIDE 2 — THE ONE RULE
+             Uses `.callout` from the radjokes CSS plus `.fragment`.
+             ================================================================ -->
+        <section id="one-rule">
+          <span class="kicker">01 · The Rule</span>
+          <h2>JavaScript has exactly one call stack.</h2>
+
+          <div class="callout">
+            One thing runs at a time. Anything that has to wait goes somewhere
+            else and comes back as a callback.
+          </div>
+
+          <!-- FRAGMENTS
+               class="fragment" makes an element hidden until the next click/
+               arrow. They are listed in source order; add
+               data-fragment-index="N" to control the order explicitly (useful
+               when two elements should appear together). -->
+          <ul>
+            <li class="fragment">
+              A <strong>call stack</strong> records what is running right now.
+            </li>
+            <li class="fragment">
+              <strong>Web APIs</strong> (timers, network, DOM events) wait
+              outside the stack.
+            </li>
+            <li class="fragment">
+              Two queues hold the callbacks: <strong>microtasks</strong> and
+              <strong>tasks</strong>.
+            </li>
+          </ul>
+
+          <aside class="notes">
+            <p>
+              Frame the whole talk around this: JS itself has no timer
+              functions, no networking, no DOM. Those come from the host
+              (browser or Node). The event loop is the host's scheduler.
+            </p>
+          </aside>
+        </section>
+
+        <!-- ================================================================
+             SLIDE 3 — PREDICT THE OUTPUT
+             `pre > code.language-javascript` is picked up by the highlight
+             plugin. `data-trim` strips leading/trailing whitespace.
+             ================================================================ -->
+        <section id="snippet">
+          <span class="kicker">02 · A Snippet</span>
+          <h2>What does this print?</h2>
+
+          <!-- Each line carries its classification as a // comment. The
+               comments start hidden and are tagged as fragments after
+               highlight.js runs by js/radjokes-reveal.js (data-comment-fragments
+               lists the fragment index for each line); each one appears right
+               after its line's output. -->
+          <pre><code class="language-javascript" data-trim data-comment-fragments="1,7,5,3">
+console.log("1");                               // call stack
+setTimeout(() => console.log("2"), 0);          // task queue
+Promise.resolve().then(() => console.log("3")); // microtask queue
+console.log("4");                               // call stack
+          </code></pre>
+
+          <!-- Each output token is its own fragment with an explicit index,
+               so all four reveal in the order we choose. -->
+          <div class="output">
+            <span class="label">console</span><span class="fragment" data-fragment-index="0">1</span><span class="fragment" data-fragment-index="2">, 4</span><span class="fragment" data-fragment-index="4">, 3</span><span class="fragment" data-fragment-index="6">, 2</span>
+          </div>
+
+          <aside class="notes">
+            <p>
+              Ask the room for a prediction before revealing anything. Most
+              people remember "1, 4, 3, 2" but not why the 3 beats the 2.
+            </p>
+            <p>
+              Mechanism being taught here: synchronous code runs to completion
+              (1, 4). Then the microtask queue drains (3). Only then does the
+              loop pick the next task (2).
+            </p>
+            <p>
+              Reveal order: each output appears first, then the comment on the
+              line that produced it (console 1, call stack; console 4, call
+              stack; console 3, microtask queue; console 2, task queue).
+            </p>
+          </aside>
+        </section>
+
+        <!-- ================================================================
+             SLIDES 4-6 — AUTO-ANIMATE DIAGRAM
+
+             HOW AUTO-ANIMATE WORKS:
+             Add `data-auto-animate` to consecutive slides and give matching
+             elements a `data-id`. reveal.js compares the two slides, matches
+             elements by data-id, and tweens their position/size/opacity.
+             Elements with no match simply fade in or out.
+
+             Our three slides share the same four boxes and the same three
+             tokens (tok-script, tok-then, tok-timer). The only thing that
+             changes between slides is WHICH box each token lives in. The
+             browser sees the DOM move and auto-animate FLIPs it across.
+
+             The boxes also carry data-id so their borders do not redraw or
+             jump between slides.
+             ================================================================ -->
+
+        <!-- SLIDE 4: script is running -->
+        <section id="diagram-1" data-auto-animate data-auto-animate-id="loop">
+          <span class="kicker">03 · Step 1 — The script runs</span>
+          <h2>Synchronous code is on the stack.</h2>
+
+          <div class="loop-diagram">
+            <div class="loop-box" data-id="box-stack">
+              <span class="box-label">Call Stack</span>
+              <div class="tokens">
+                <span class="token" data-id="tok-script">main script</span>
+              </div>
+            </div>
+
+            <div class="loop-box" data-id="box-webapis">
+              <span class="box-label">Web APIs</span>
+              <div class="tokens">
+                <span class="token" data-id="tok-timer">timer(0)</span>
+              </div>
+            </div>
+
+            <div class="loop-box" data-id="box-micro">
+              <span class="box-label">Microtask Queue</span>
+              <div class="tokens">
+                <span class="token token--micro" data-id="tok-then">.then → log("3")</span>
+              </div>
+            </div>
+
+            <div class="loop-box" data-id="box-task">
+              <span class="box-label">Task Queue</span>
+              <div class="tokens">
+                <span class="empty">empty</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="output">
+            <span class="label">console</span>1, 4
+          </div>
+
+          <aside class="notes">
+            <p>
+              The script runs top to bottom. log("1") executes immediately.
+              setTimeout hands the callback to a Web API timer and returns.
+              Promise.resolve().then queues a microtask. log("4") executes.
+            </p>
+            <p>
+              reveal.js note: this slide is marked data-auto-animate. The next
+              slide repeats the same data-id tokens in different boxes.
+            </p>
+          </aside>
+        </section>
+
+        <!-- SLIDE 5: microtasks drain -->
+        <section id="diagram-2" data-auto-animate data-auto-animate-id="loop">
+          <span class="kicker">04 · Step 2 — Microtasks first</span>
+          <h2>The stack is empty, so the microtask queue drains.</h2>
+
+          <div class="loop-diagram">
+            <div class="loop-box" data-id="box-stack">
+              <span class="box-label">Call Stack</span>
+              <div class="tokens">
+                <span class="token token--micro" data-id="tok-then">.then → log("3")</span>
+              </div>
+            </div>
+
+            <div class="loop-box" data-id="box-webapis">
+              <span class="box-label">Web APIs</span>
+              <div class="tokens">
+                <span class="token" data-id="tok-timer">timer(0)</span>
+              </div>
+            </div>
+
+            <div class="loop-box" data-id="box-micro">
+              <span class="box-label">Microtask Queue</span>
+              <div class="tokens">
+                <span class="empty">empty</span>
+              </div>
+            </div>
+
+            <div class="loop-box" data-id="box-task">
+              <span class="box-label">Task Queue</span>
+              <div class="tokens">
+                <span class="empty">empty</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="output">
+            <span class="label">console</span>1, 4, 3
+          </div>
+
+          <aside class="notes">
+            <p>
+              Rule: after every task (and after the initial script), the event
+              loop drains the ENTIRE microtask queue before touching the task
+              queue. This is why Promise callbacks outrun setTimeout(..., 0).
+            </p>
+            <p>
+              Reveal.js note: tok-then now lives in the Call Stack box. Because
+              the data-id is unchanged, auto-animate slides it across instead
+              of cutting to a new slide.
+            </p>
+          </aside>
+        </section>
+
+        <!-- SLIDE 6: one task runs -->
+        <section id="diagram-3" data-auto-animate data-auto-animate-id="loop">
+          <span class="kicker">05 · Step 3 — Then one task</span>
+          <h2>Only now does the timer callback run.</h2>
+
+          <div class="loop-diagram">
+            <div class="loop-box" data-id="box-stack">
+              <span class="box-label">Call Stack</span>
+              <div class="tokens">
+                <span class="token" data-id="tok-timer">timer(0) → log("2")</span>
+              </div>
+            </div>
+
+            <div class="loop-box" data-id="box-webapis">
+              <span class="box-label">Web APIs</span>
+              <div class="tokens">
+                <span class="empty">empty</span>
+              </div>
+            </div>
+
+            <div class="loop-box" data-id="box-micro">
+              <span class="box-label">Microtask Queue</span>
+              <div class="tokens">
+                <span class="empty">empty</span>
+              </div>
+            </div>
+
+            <div class="loop-box" data-id="box-task">
+              <span class="box-label">Task Queue</span>
+              <div class="tokens">
+                <span class="empty">empty</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="output">
+            <span class="label">console</span>1, 4, 3, 2
+          </div>
+
+          <aside class="notes">
+            <p>
+              The timer expired while the script was running, so its callback
+              was waiting in the task queue. The event loop takes ONE task per
+              turn, runs it to completion, drains microtasks again, and then
+              the browser gets a chance to render.
+            </p>
+            <p>
+              If the callback queued another microtask, that would run before
+              the next task. That is both a feature and a starvation risk.
+            </p>
+          </aside>
+        </section>
+
+        <!-- ================================================================
+             SLIDE 7 — TWO QUEUES
+             ================================================================ -->
+        <section id="two-queues">
+          <span class="kicker">06 · The Two Queues</span>
+          <h2>Same door, different priorities.</h2>
+
+          <div class="two-col">
+            <div class="card">
+              <h3>Microtasks</h3>
+              <p>
+                Promise reactions, <code>queueMicrotask()</code>,
+                <code>MutationObserver</code>. Drained completely after each
+                task and after the initial script. A microtask that queues
+                another microtask keeps the loop inside the drain.
+              </p>
+            </div>
+            <div class="card">
+              <h3>Tasks (macrotasks)</h3>
+              <p>
+                <code>setTimeout</code>, <code>setInterval</code>, I/O
+                callbacks, UI events. The event loop picks one per turn,
+                after microtasks are empty. Rendering happens between turns,
+                not inside them.
+              </p>
+            </div>
+          </div>
+
+          <aside class="notes">
+            <p>
+              Node's loop has phases (timers, poll, check, close) around the
+              same core rule. The browser model is simpler to teach first and
+              transfers directly.
+            </p>
+            <p>
+              Reveal.js note: this is the plainest slide in the deck - just one
+              section with a two-column grid in CSS. A reveal.js deck needs no
+              markup ceremony beyond <section>.
+            </p>
+          </aside>
+        </section>
+
+        <!-- ================================================================
+             SLIDE 8 — RULES OF THUMB
+             ================================================================ -->
+        <section id="rules">
+          <span class="kicker">07 · In Practice</span>
+          <h2>What the loop means for your code.</h2>
+
+          <ul>
+            <li class="fragment">
+              A long synchronous block freezes timers, clicks, and rendering:
+              the loop cannot reach the next step while the stack is busy.
+            </li>
+            <li class="fragment">
+              <code>setTimeout(fn, 0)</code> is not "immediately"; it is "after
+              the current task, after microtasks, and at least 0ms later".
+            </li>
+            <li class="fragment">
+              An endless chain of microtasks can starve both tasks and paint.
+            </li>
+            <li class="fragment">
+              Rendering is a turn of its own, scheduled between tasks when the
+              browser thinks there is something to paint.
+            </li>
+          </ul>
+
+          <aside class="notes">
+            <p>
+              Tie this back to debugging: if a page feels janky, look for a
+              long task on the stack. If a callback seems to run late, it was
+              queued behind a task, not ahead of a microtask.
+            </p>
+          </aside>
+        </section>
+
+        <!-- ================================================================
+             SLIDE 9 — CLOSING QUOTE
+             ================================================================ -->
+        <section id="closing">
+          <span class="kicker">08 · The Model</span>
+          <h2>A stack, two queues, one loop.</h2>
+          <blockquote>
+            <p>
+              Run the stack to empty. Drain every microtask. Take one task.
+              Repaint if needed. Repeat.
+            </p>
+          </blockquote>
+          <p class="lede">
+            That sentence is the whole event loop. Everything else is
+            vocabulary and <span class="rainbow-hover">edge cases</span>.
+          </p>
+
+          <aside class="notes">
+            <p>
+              This is the sentence to leave on the board. Say it once, then
+              walk the three diagram slides back to front to check it.
+            </p>
+          </aside>
+        </section>
+
+        <!-- ================================================================
+             SLIDES 10-12 — HOW THIS DECK IS BUILT (THE REVEAL.JS LESSON)
+
+             This vertical stack is a good example of nesting: put several
+             <section> elements inside one <section> and reveal treats the
+             outer one as a vertical column. Horizontal = top level.
+             ================================================================ -->
+        <section id="how">
+          <!-- Slide 10: files -->
+          <section>
+            <span class="kicker">09 · How This Deck Is Built</span>
+            <h2>The whole deck is five things.</h2>
+            <ul>
+              <li><strong>index.html</strong> — every slide, plus the config.</li>
+              <li><strong>../radjokes-reveal/css/radjokes-reveal.css</strong> — the blog look, ported.</li>
+              <li><strong>../radjokes-reveal/vendor/reveal.js/</strong> — reveal.js 5.2.1, vendored.</li>
+              <li><strong>../radjokes-reveal/fonts/</strong> — IBM Plex Mono + Space Mono woff2, OFL.</li>
+              <li><strong>../radjokes-reveal/js/radjokes-reveal.js</strong> — brand footer and comment fragments.</li>
+            </ul>
+            <p class="lede" style="margin-top: 1em">
+              No build step. Open index.html and it runs.
+            </p>
+
+            <aside class="notes">
+              <p>
+                Every asset is local. If you copy the folder to another
+                machine, it still works without internet.
+              </p>
+            </aside>
+          </section>
+
+          <!-- Slide 11: the three mechanisms you just saw -->
+          <section>
+            <span class="kicker">10 · Three Mechanisms</span>
+            <h2>Mechanisms used in this deck.</h2>
+            <ul>
+              <li class="fragment">
+                <strong>Fragments</strong> — <code>class="fragment"</code> on
+                any element. Reveal toggles a <code>.visible</code> class on
+                each click.
+              </li>
+              <li class="fragment">
+                <strong>Auto-animate</strong> — <code>data-auto-animate</code>
+                on consecutive sections plus <code>data-id</code> on matching
+                elements. Same id in both slides = tweened.
+              </li>
+              <li class="fragment">
+                <strong>Speaker notes</strong> — <code>&lt;aside class="notes"&gt;</code>,
+                shown with S. Invisible on the slide.
+              </li>
+              <li class="fragment">
+                <strong>Theming</strong> — load reveal.css first, your theme
+                second. Prefix selectors with <code>.reveal</code> to beat
+                reveal's defaults.
+              </li>
+            </ul>
+
+            <aside class="notes">
+              <p>
+                Open index.html beside this slide and look at the diagram
+                slides: the data-id attributes are the entire secret of
+                auto-animate.
+              </p>
+            </aside>
+          </section>
+
+          <!-- Slide 12: exercises -->
+          <section>
+            <span class="kicker">11 · Your Turn</span>
+            <h2>Change three things.</h2>
+            <ul>
+              <li>
+                Add a slide after the title: a new
+                <code>&lt;section&gt;</code> with one thought on it.
+              </li>
+              <li>
+                Make the output on slide 3 reveal one token at a time in a
+                different order using <code>data-fragment-index</code>.
+              </li>
+              <li>
+                Move one token in the diagram slides and give it a new
+                <code>data-id</code> in one slide: watch it fade instead of
+                tween.
+              </li>
+            </ul>
+            <p style="margin-top: 1.2em">
+              <a class="pill-link" href="README.md">open README.md</a>
+            </p>
+
+            <aside class="notes">
+              <p>
+                The README walks through each exercise with the exact lines to
+                edit and what you should see change.
+              </p>
+            </aside>
+          </section>
+        </section>
+
+      </div>
+    </div>
+
+    <!-- ====================================================================
+         SCRIPTS
+
+         Load order matters:
+           1. reveal.js core (defines window.Reveal)
+           2. plugin scripts (each registers itself on window, e.g.
+              RevealNotes, RevealHighlight)
+           3. Reveal.initialize(...) LAST, passing the plugins in.
+
+         Plugin scripts are classic UMD builds, so they work from file://.
+         We vendored only the two we use to keep the folder readable.
+         ==================================================================== -->
+    <script src="../radjokes-reveal/vendor/reveal.js/dist/reveal.js"></script>
+    <script src="../radjokes-reveal/vendor/reveal.js/plugin/notes/notes.js"></script>
+    <script src="../radjokes-reveal/vendor/reveal.js/plugin/highlight/highlight.js"></script>
+    <!-- Kit helper: adds the cowabunga.dev brand footer to every slide and
+         tags the data-comment-fragments code comments. -->
+    <script src="../radjokes-reveal/js/radjokes-reveal.js"></script>
+
+    <script>
+      // ======================================================================
+      // REVEAL CONFIGURATION
+      //
+      // Every option below is optional; the defaults work. These are chosen
+      // to make the deck teachable:
+      //
+      //   width / height      - virtual canvas. reveal scales it to fit the
+      //                         window, so slide CSS is written once at 960x700.
+      //   margin              - breathing room around the canvas (0.06 = 6%).
+      //   transition          - default slide change; per-slide data-transition
+      //                         overrides it.
+      //   hash                - keeps the URL in sync (#/3) so slides are
+      //                         linkable and reload lands on the same slide.
+      //   slideNumber: 'c/t'  - current/total in the corner.
+      //   autoAnimateDuration - default tween time for data-auto-animate pairs.
+      //   plugins             - the two scripts loaded above.
+      //
+      // Try editing `transition` to "fade" or "none" and reload to compare.
+      // ======================================================================
+      Reveal.initialize({
+        width: 960,
+        height: 700,
+        margin: 0.06,
+        transition: "slide",
+        hash: true,
+        slideNumber: "c/t",
+        center: false,
+        autoAnimateDuration: 0.7,
+        plugins: [RevealNotes, RevealHighlight]
+      });
+
+      // ----------------------------------------------------------------------
+      // SNIPPET COMMENT FRAGMENTS
+      //
+      // Handled by ../radjokes-reveal/js/radjokes-reveal.js. The snippet's
+      // <code> element carries data-comment-fragments="1,7,5,3", one
+      // fragment index per inline comment in line order, so the comments
+      // appear interleaved with the console output fragments.
+      // ----------------------------------------------------------------------
+    </script>
+  </body>
+</html>
