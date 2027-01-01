@@ -15,25 +15,27 @@
            2. reveal.css    - reveal's layout + behaviour CSS
            3. our theme     - radjokes-reveal.css, loaded LAST so it wins
 
-           The CSS, fonts, reveal.js copy and helper script live in the
-           radjokes-reveal kit one folder up (../radjokes-reveal/). This deck
-           only holds its own slides, so serve from the parent folder:
-            cd /home/sam/shared/personal-data && python3 -m http.server 8765
+           The CSS, fonts, reveal.js copy and helper script load from
+           jsDelivr, pinned to the cowabunga-slides kit:
+           https://cdn.jsdelivr.net/gh/samrocksc/cowabunga-slides@v1.0.0/
+           This deck only holds its own slides. Serve the folder with any
+           static server, or open the page directly: <script> tags are
+           classic UMD builds and the CSS is CORS-enabled on jsDelivr.
 
          Then at the bottom, reveal.js + optional plugins, then one call to
-         Reveal.initialize(). All files are local (vendored), so the deck
-         works offline and can be opened straight from disk.
+         Reveal.initialize(). Bump the @vX.Y.Z tag in all eight URLs to pick
+         up a newer kit release.
          ==================================================================== -->
 
-    <link rel="stylesheet" href="../radjokes-reveal/vendor/reveal.js/dist/reset.css" />
-    <link rel="stylesheet" href="../radjokes-reveal/vendor/reveal.js/dist/reveal.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/samrocksc/cowabunga-slides@v1.0.0/vendor/reveal.js/dist/reset.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/samrocksc/cowabunga-slides@v1.0.0/vendor/reveal.js/dist/reveal.css" />
     <!-- highlight.js theme (pinned 11.11.1 GitHub light, vendored from cdnjs).
          Order matters: this file colours the hljs-* token classes, then
          radjokes-reveal.css loads last and keeps only the frame (2px border,
          hard shadow, white card, font). The theme's own backgrounds and
          padding are overridden by .reveal pre code in the radjokes theme. -->
-    <link rel="stylesheet" href="../radjokes-reveal/css/highlight-github.css" />
-    <link rel="stylesheet" href="../radjokes-reveal/css/radjokes-reveal.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/samrocksc/cowabunga-slides@v1.0.0/css/highlight-github.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/samrocksc/cowabunga-slides@v1.0.0/css/radjokes-reveal.css" />
   </head>
 
   <body>
@@ -468,13 +470,13 @@ console.log("4");                               // call stack
             <h2>The whole deck is five things.</h2>
             <ul>
               <li><strong>index.html</strong> — every slide, plus the config.</li>
-              <li><strong>../radjokes-reveal/css/radjokes-reveal.css</strong> — the blog look, ported.</li>
-              <li><strong>../radjokes-reveal/vendor/reveal.js/</strong> — reveal.js 5.2.1, vendored.</li>
-              <li><strong>../radjokes-reveal/fonts/</strong> — IBM Plex Mono + Space Mono woff2, OFL.</li>
-              <li><strong>../radjokes-reveal/js/radjokes-reveal.js</strong> — brand footer and comment fragments.</li>
+              <li><strong>radjokes-reveal.css</strong> — the blog look, ported (kit on jsDelivr).</li>
+              <li><strong>reveal.js/</strong> — reveal.js 5.2.1 with notes and highlight plugins.</li>
+              <li><strong>fonts/</strong> — IBM Plex Mono + Space Mono woff2, OFL.</li>
+              <li><strong>radjokes-reveal.js</strong> — brand footer and comment fragments.</li>
             </ul>
             <p class="lede" style="margin-top: 1em">
-              No build step. Open index.html and it runs.
+              No build step. One HTML file, assets from jsDelivr at <code>@v1.0.0</code>.
             </p>
 
             <aside class="notes">
@@ -567,12 +569,12 @@ console.log("4");                               // call stack
          Plugin scripts are classic UMD builds, so they work from file://.
          We vendored only the two we use to keep the folder readable.
          ==================================================================== -->
-    <script src="../radjokes-reveal/vendor/reveal.js/dist/reveal.js"></script>
-    <script src="../radjokes-reveal/vendor/reveal.js/plugin/notes/notes.js"></script>
-    <script src="../radjokes-reveal/vendor/reveal.js/plugin/highlight/highlight.js"></script>
+    <script src="https://cdn.jsdelivr.net/gh/samrocksc/cowabunga-slides@v1.0.0/vendor/reveal.js/dist/reveal.js"></script>
+    <script src="https://cdn.jsdelivr.net/gh/samrocksc/cowabunga-slides@v1.0.0/vendor/reveal.js/plugin/notes/notes.js"></script>
+    <script src="https://cdn.jsdelivr.net/gh/samrocksc/cowabunga-slides@v1.0.0/vendor/reveal.js/plugin/highlight/highlight.js"></script>
     <!-- Kit helper: adds the cowabunga.dev brand footer to every slide and
          tags the data-comment-fragments code comments. -->
-    <script src="../radjokes-reveal/js/radjokes-reveal.js"></script>
+    <script src="https://cdn.jsdelivr.net/gh/samrocksc/cowabunga-slides@v1.0.0/js/radjokes-reveal.js"></script>
 
     <script>
       // ======================================================================
@@ -609,7 +611,7 @@ console.log("4");                               // call stack
       // ----------------------------------------------------------------------
       // SNIPPET COMMENT FRAGMENTS
       //
-      // Handled by ../radjokes-reveal/js/radjokes-reveal.js. The snippet's
+      // Handled by the kit helper (js/radjokes-reveal.js on jsDelivr). The snippet's
       // <code> element carries data-comment-fragments="1,7,5,3", one
       // fragment index per inline comment in line order, so the comments
       // appear interleaved with the console output fragments.

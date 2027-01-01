@@ -8,15 +8,15 @@
     <!-- ====================================================================
          HOW THIS DECK IS PUT TOGETHER
 
-         No build step, no framework, no network at runtime. The CSS, fonts,
-         vendored reveal.js 5.2.1 and the footer helper live in the shared
-         kit one folder up (../radjokes-reveal/). This deck only holds the
-         slides, their hand-written SVG diagrams, and the local CSS below.
+         No build step, no framework. The CSS, fonts, reveal.js 5.2.1 and
+         the footer helper load from jsDelivr, pinned to the cowabunga-slides
+         kit (https://cdn.jsdelivr.net/gh/samrocksc/cowabunga-slides@v1.0.0/).
+         This deck only holds the slides, their hand-written SVG diagrams,
+         and the local CSS below.
 
-         Serve from the parent folder:
-           cd /home/sam/shared/personal-data
+         Serve the folder with any static server:
            python3 -m http.server 8766
-           # open http://localhost:8766/http-presentation/
+           # open http://localhost:8766/
 
          Every diagram is an inline <svg class="diagram">. Slide 3 to 7 also
          carry the same five-cell hop rail with one .hop-packet token whose
@@ -24,10 +24,10 @@
          packet from cell to cell.
          ==================================================================== -->
 
-    <link rel="stylesheet" href="../radjokes-reveal/vendor/reveal.js/dist/reset.css" />
-    <link rel="stylesheet" href="../radjokes-reveal/vendor/reveal.js/dist/reveal.css" />
-    <link rel="stylesheet" href="../radjokes-reveal/css/highlight-github.css" />
-    <link rel="stylesheet" href="../radjokes-reveal/css/radjokes-reveal.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/samrocksc/cowabunga-slides@v1.0.0/vendor/reveal.js/dist/reset.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/samrocksc/cowabunga-slides@v1.0.0/vendor/reveal.js/dist/reveal.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/samrocksc/cowabunga-slides@v1.0.0/css/highlight-github.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/samrocksc/cowabunga-slides@v1.0.0/css/radjokes-reveal.css" />
 
     <!-- Deck-local styles: SVG diagram grammar, the hop rail, small tables. -->
     <style>
@@ -1081,10 +1081,10 @@ Content-Length: N
 
     <!-- SCRIPTS: core first, then plugins, then the kit helper, then
          Reveal.initialize() with the plugins listed. -->
-    <script src="../radjokes-reveal/vendor/reveal.js/dist/reveal.js"></script>
-    <script src="../radjokes-reveal/vendor/reveal.js/plugin/notes/notes.js"></script>
-    <script src="../radjokes-reveal/vendor/reveal.js/plugin/highlight/highlight.js"></script>
-    <script src="../radjokes-reveal/js/radjokes-reveal.js"></script>
+    <script src="https://cdn.jsdelivr.net/gh/samrocksc/cowabunga-slides@v1.0.0/vendor/reveal.js/dist/reveal.js"></script>
+    <script src="https://cdn.jsdelivr.net/gh/samrocksc/cowabunga-slides@v1.0.0/vendor/reveal.js/plugin/notes/notes.js"></script>
+    <script src="https://cdn.jsdelivr.net/gh/samrocksc/cowabunga-slides@v1.0.0/vendor/reveal.js/plugin/highlight/highlight.js"></script>
+    <script src="https://cdn.jsdelivr.net/gh/samrocksc/cowabunga-slides@v1.0.0/js/radjokes-reveal.js"></script>
     <script>
       Reveal.initialize({
         width: 960,

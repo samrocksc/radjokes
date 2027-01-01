@@ -10,10 +10,8 @@ module.exports = function(eleventyConfig) {
   // src/slides/index.html is a template.
   eleventyConfig.addPassthroughCopy("src/slides/event-loop");
   eleventyConfig.addPassthroughCopy("src/slides/http");
-  eleventyConfig.addPassthroughCopy("src/slides/radjokes-reveal");
   eleventyConfig.ignores.add("src/slides/event-loop/**");
   eleventyConfig.ignores.add("src/slides/http/**");
-  eleventyConfig.ignores.add("src/slides/radjokes-reveal/**");
   
   // Create a collection for blog posts
   eleventyConfig.addCollection("blogPosts", function(collectionApi) {
