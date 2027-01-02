@@ -30,7 +30,7 @@ I have created a pretty simple demo here: [a0-mcp-demo on GitHub](https://github
 
 Agents, MCPs, and the like are best read as new formats, not a new internet.  For twenty years the browser talked to REST endpoints, and later GraphQL, over HTTP; the agent generation swaps that for an RPC-style layer, the same discipline gRPC brought to services, now aimed at models instead of UIs.  The web part does not vanish: under that layer we are still serving plain web data.  Implementation-wise two technologies carry the traffic: XHR-style HTTP requests move the transport, and JSON-RPC 2.0 decides what the messages actually say.
 
-![Agents, Auth0, and ACP in the presentation tier, MCPs in the business tier, and data stores in the data tier](/assets/agents-mcps-three-tier.png)
+![Agents, Auth0, and ACP in the presentation tier, MCPs in the business tier, and data stores in the data tier](/assets/images/agents-mcps-three-tier.png)
 
 ## Does it line up with three tier architecture
 
@@ -88,7 +88,7 @@ Security is layers, and none of the controls in this series is the wrong answer;
 
 Two windows side by side:  opencode asks for Luke Skywalker and refuses, its refusal printing a login link;  a browser sits at that link while I sign in through Auth0;  then the call held open the whole time finishes with real data, no second prompt, because the server polled the session holder and released it the moment the login landed.
 
-![Opencode on the refusing terminal, the Auth0 sign-in in the browser beside it](/assets/opencode-auth0-side-by-side.png)
+![Opencode on the refusing terminal, the Auth0 sign-in in the browser beside it](/assets/images/opencode-auth0-side-by-side.png)
 
 The model did not handle the authentication. The human did, in a browser, and the tool call survived the round trip.
 

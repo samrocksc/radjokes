@@ -1,0 +1,85 @@
+---
+layout: layout.njk
+---
+
+<a href="/case-studies/" class="back-link">← case studies</a>
+
+<header class="cs-header">
+  <span class="cs-kicker">Case Study</span>
+  <h1 class="cs-title">{{ title }}</h1>
+  {% if summary %}<p class="cs-summary">{{ summary }}</p>{% endif %}
+</header>
+
+<div class="cs-frame">
+  <nav class="cs-blocks" role="tablist" aria-label="Case study sections" aria-orientation="vertical">
+    {% for block in blocks %}
+    <button
+      type="button"
+      class="cs-block{% if loop.first %} is-active{% endif %}"
+      id="cs-tab-{{ loop.index }}"
+      role="tab"
+      aria-selected="{{ 'true' if loop.first else 'false' }}"
+      aria-controls="cs-panel-{{ loop.index }}"
+      data-index="{{ loop.index }}"
+    >
+      <span class="cs-block-num">{% if loop.index < 10 %}0{% endif %}{{ loop.index }}</span>
+      <span class="cs-block-label">{{ block.label }}</span>
+      <span class="cs-block-arrow" aria-hidden="true">→</span>
+    </button>
+    {% endfor %}
+  </nav>
+
+  <div class="cs-body">
+    {% for block in blocks %}
+    <section
+      class="cs-panel{% if loop.first %} is-active{% endif %}"
+      id="cs-panel-{{ loop.index }}"
+      role="tabpanel"
+      aria-labelledby="cs-tab-{{ loop.index }}"
+    >
+      <h2 class="cs-panel-title">{{ block.label }}</h2>
+      <div class="cs-panel-content">{{ block.body | markdownify | safe }}</div>
+    </section>
+    {% endfor %}
+  </div>
+</div>
+
+<script>
+  (function () {
+    var tabs = Array.prototype.slice.call(document.querySelectorAll(".cs-block"));
+    var panels = Array.prototype.slice.call(document.querySelectorAll(".cs-panel"));
+    if (!tabs.length) return;
+
+    function activate(index) {
+      tabs.forEach(function (tab, i) {
+        var on = i === index;
+        tab.classList.toggle("is-active", on);
+        tab.setAttribute("aria-selected", on ? "true" : "false");
+        tab.setAttribute("tabindex", on ? "0" : "-1");
+        if (panels[i]) panels[i].classList.toggle("is-active", on);
+      });
+    }
+
+    tabs.forEach(function (tab, i) {
+      tab.setAttribute("tabindex", i === 0 ? "0" : "-1");
+      tab.addEventListener("click", function () { activate(i); });
+      tab.addEventListener("keydown", function (event) {
+        if (event.key === "ArrowDown" || event.key === "ArrowRight") {
+          event.preventDefault();
+          var next = (i + 1) % tabs.length;
+          tabs[next].focus(); activate(next);
+        } else if (event.key === "ArrowUp" || event.key === "ArrowLeft") {
+          event.preventDefault();
+          var prev = (i - 1 + tabs.length) % tabs.length;
+          tabs[prev].focus(); activate(prev);
+        }
+      });
+    });
+
+    // Deep link: /case-studies/slug/#findings opens that block.
+    var fromHash = tabs.findIndex(function (tab) {
+      return "#" + tab.querySelector(".cs-block-label").textContent.trim().toLowerCase().replace(/\s+/g, "-") === window.location.hash;
+    });
+    if (fromHash > -1) activate(fromHash);
+  })();
+</script>

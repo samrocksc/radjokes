@@ -17,7 +17,7 @@ Following my last post, I realized that while I finally knew the name of the gam
 
 Think of it not as a complex algorithm, but as a pyramid of elimination.
 
-![Binary Search Pyramid](/assets/binary-search-pyramid.svg)
+![Binary Search Pyramid](/assets/images/binary-search-pyramid.svg)
 
 ### The Foundation: Min, Middle, and Max
 

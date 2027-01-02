@@ -1,0 +1,27 @@
+---
+layout: layout.njk
+title: Case Studies
+permalink: /case-studies/
+---
+
+<a href="/" class="back-link">← back</a>
+
+<h1>Case Studies</h1>
+
+<p class="post-description">How I turned messy, real-world problems into shipped systems. Requirements first, then what actually happened.</p>
+
+<ul class="cs-list">
+{% for study in collections.caseStudies %}
+  <li class="cs-list-item">
+    <h2><a href="{{ study.url }}" class="cs-list-link">{{ study.data.title }}</a></h2>
+    <p class="post-description">{{ study.data.summary }}</p>
+    <div class="post-meta">
+      <span class="cs-list-tags">
+      {% for block in study.data.blocks %}
+        <span class="tag">{{ block.label }}</span>
+      {% endfor %}
+      </span>
+    </div>
+  </li>
+{% endfor %}
+</ul>

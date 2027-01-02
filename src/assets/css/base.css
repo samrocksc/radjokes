@@ -1,0 +1,106 @@
+/* Base styles: reset, typography, container, shared links and images */
+
+/* Base styles with retro fonts */
+* {
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'IBM Plex Mono', monospace;
+  line-height: 1.6;
+  color: #000000;
+}
+
+a {
+  color: #000000;
+  text-decoration: underline;
+}
+
+@media only screen and (max-width: 768px) {
+  body, html {
+    margin: 0;
+    padding: 0;
+  }
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: 'Space Mono', monospace;
+  font-weight: 700;
+}
+
+h1 {
+  font-size: 2.5em;
+  margin-top: 0;
+  line-height: 1.2;
+}
+
+h2 {
+  font-size: 1.8em;
+  line-height: 1.3;
+}
+
+h3 {
+  font-size: 1.4em;
+  line-height: 1.3;
+}
+
+h4 {
+  font-size: 1.2em;
+  line-height: 1.3;
+}
+
+.container {
+  width: 60%;
+  margin: 0 20%;
+  box-shadow: 10px 10px 0px #000000;
+  padding: 20px;
+  background-color: white;
+  border: 2px solid #000000;
+  transition: box-shadow 0.3s ease-out, width 0.45s ease, margin 0.45s ease;
+}
+
+@media only screen and (max-width: 768px) {
+  h1 {
+    font-size: 1.8em;
+  }
+  h2 {
+    font-size: 1.4em;
+  }
+  h3 {
+    font-size: 1.2em;
+  }
+  .container {
+    width: 100%;
+    margin: 0;
+    padding: 1rem;
+    box-shadow: none !important;
+    border: none;
+    background-color: transparent;
+  }
+}
+
+/* Images */
+img {
+  max-width: 100%;
+  height: auto;
+}
+
+/* Back link */
+.back-link {
+  display: inline-block;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.85em;
+  color: #000000;
+  text-decoration: none;
+  border: 2px solid #000000;
+  padding: 4px 10px;
+  margin-bottom: 15px;
+  background-color: #ffffff;
+}
+
+.back-link:hover {
+  background-color: #000000;
+  color: #ffffff;
+  transition: all 0.2s ease;
+}
+

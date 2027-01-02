@@ -1,0 +1,35 @@
+---
+permalink: /_data/cache.json
+---
+{
+  "version": "radjokes-v6",
+  "assets": [
+    "/",
+    "/index.html",
+    "/404.html",
+    "/resume/",
+    "/blog/",
+    "/feed.xml",
+    "/assets/css/base.css",
+    "/assets/css/blog.css",
+    "/assets/css/home.css",
+    "/assets/css/case-studies.css",
+    "/assets/js/homepage.js",
+    "/assets/js/interactive-shadow.js",
+    "/assets/vendor/prism/prism.css",
+    "/assets/vendor/prism/prism.js",
+    "/assets/images/favicon.svg",
+    "/assets/manifest.json",
+    "/assets/images/1.jpg",
+    "/assets/images/2.jpg",
+    "/assets/images/3.jpg",
+    "/assets/images/4.jpg",
+    "/assets/images/5.jpg",
+    "/assets/images/6.jpg",
+    "/assets/images/7.jpg",
+    "/assets/images/8.jpg",
+    "/assets/images/binary-search-pyramid.svg"{% for post in collections.blogPosts %},
+    "{{ post.url }}"{% endfor %}{% for study in collections.caseStudies %},
+    "{{ study.url }}"{% endfor %}
+  ]
+}

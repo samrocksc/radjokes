@@ -13,22 +13,24 @@
     {% if image %}
     <meta property="og:image" content="{{ site.url }}{{ image | url }}">
     {% else %}
-    <meta property="og:image" content="{{ site.url }}/assets/favicon.svg">
+    <meta property="og:image" content="{{ site.url }}/assets/images/favicon.svg">
     {% endif %}
-    <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+    <link rel="icon" href="/assets/images/favicon.svg" type="image/svg+xml">
     <link rel="manifest" href="/assets/manifest.json">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,400;0,700;1,400;1,700&family=Space+Mono:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/assets/styles.css" />
-    <link rel="stylesheet" href="/assets/prism/prism.css" />
-    <link rel="stylesheet" href="/assets/blog.css" />
+    <link rel="stylesheet" href="/assets/css/base.css" />
+    <link rel="stylesheet" href="/assets/css/blog.css" />
+    <link rel="stylesheet" href="/assets/css/home.css" />
+    <link rel="stylesheet" href="/assets/css/case-studies.css" />
+    <link rel="stylesheet" href="/assets/vendor/prism/prism.css" />
   </head>
   <body>
     <div class="container">
       {{ content | safe }}
     </div>
-    <script src="/assets/interactive-shadow.js"></script>
+    <script src="/assets/js/interactive-shadow.js"></script>
     <script>
       if ('serviceWorker' in navigator) {
         navigator.serviceWorker.register('/service-worker.js')
@@ -50,8 +52,8 @@
 
       gtag("config", "G-R5HH1F5KDM");
     </script>
-    <script src="/assets/prism/prism.js"></script>
-    <script src="/assets/prism/prism-typescript.js"></script>
+    <script src="/assets/vendor/prism/prism.js"></script>
+    <script src="/assets/vendor/prism/prism-typescript.js"></script>
     <script>
       document.addEventListener('DOMContentLoaded', function() {
         document.querySelectorAll('pre[class*="language-"]').forEach(function(pre) {

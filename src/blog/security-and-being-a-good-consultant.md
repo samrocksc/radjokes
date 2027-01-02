@@ -19,7 +19,7 @@ During these meetups there was _always_ one guy complaining about security. It a
 
 What I didn't realize at the time was that the way he talked about security felt designed to confuse us. It had that classic nerd-sniping quality, whether he meant it that way or was just wired to operate like that 24/7.
 
-![Nerd Sniping, xkcd 356](/assets/security-and-being-a-good-consultant.png)
+![Nerd Sniping, xkcd 356](/assets/images/security-and-being-a-good-consultant.png)
 
 Either way the detrimental effect was I have NEVER taken security professionals seriously until about 4 years ago. I worked for a company and we hired three consultants: scrum, qa, and security. The scrum master was excellent, they were always willing to engage, they understood the mission, and executed well. The QA consultant was AWFUL and dry, preferring to over document over educate, ultimately frustrating us into ending that contract early. The third was the security consultant, and he was _excellent_.
 

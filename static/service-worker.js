@@ -1,4 +1,4 @@
-const CACHE_NAME = 'radjokes-v3';
+const CACHE_NAME = 'radjokes-v6';
 
 async function getCacheAssets() {
   try {

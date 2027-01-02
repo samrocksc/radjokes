@@ -13,7 +13,7 @@ button.addEventListener("click", () => {
 const swapImage = () =>
   document
     .getElementById("awesome")
-    .setAttribute("src", `/assets/${getRADomInt(1, 8)}.jpg`);
+    .setAttribute("src", `/assets/images/${getRADomInt(1, 8)}.jpg`);
 
 const jokes = [
   "<h2>I'm a big fan of whiteboards. I find them quite....re-markable.</h2>",

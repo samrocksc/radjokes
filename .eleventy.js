@@ -2,16 +2,12 @@ const markdownIt = require("markdown-it");
 const markdownItAnchor = require("markdown-it-anchor");
 
 module.exports = function(eleventyConfig) {
-  // Pass through static assets
+  // Pass through static assets and the static/ tree (slides, service worker)
   eleventyConfig.addPassthroughCopy("src/assets/");
-  eleventyConfig.addPassthroughCopy("src/service-worker.js");
-  // Slides: pass deck folders and the shared reveal kit through untouched
-  // (they link to each other via ../radjokes-reveal/ paths). Only
-  // src/slides/index.html is a template.
-  eleventyConfig.addPassthroughCopy("src/slides/event-loop");
-  eleventyConfig.addPassthroughCopy("src/slides/http");
-  eleventyConfig.ignores.add("src/slides/event-loop/**");
-  eleventyConfig.ignores.add("src/slides/http/**");
+  eleventyConfig.addPassthroughCopy({
+    "static/slides": "slides",
+    "static/service-worker.js": "service-worker.js"
+  });
   
   // Create a collection for blog posts
   eleventyConfig.addCollection("blogPosts", function(collectionApi) {
@@ -21,6 +17,13 @@ module.exports = function(eleventyConfig) {
   // Create a collection for stories
   eleventyConfig.addCollection("stories", function(collectionApi) {
     return collectionApi.getFilteredByTag("stories").reverse();
+  });
+
+  // Case studies, ordered by the `order` frontmatter field
+  eleventyConfig.addCollection("caseStudies", function(collectionApi) {
+    return collectionApi
+      .getFilteredByTag("caseStudy")
+      .sort((a, b) => (a.data.order || 0) - (b.data.order || 0));
   });
   
   // Add a date filter
@@ -56,6 +59,11 @@ module.exports = function(eleventyConfig) {
       level: [2, 3]
     });
   eleventyConfig.setLibrary("md", md);
+
+  // Render a markdown string (used for the case study blocks)
+  eleventyConfig.addFilter("markdownify", function(value) {
+    return md.render(value || "");
+  });
   
   // Configure input and output directories
   return {
@@ -63,7 +71,7 @@ module.exports = function(eleventyConfig) {
       input: "src",
       output: "_site",
       includes: "_includes",
-      layouts: "_layouts",
+      layouts: "_includes/layouts",
       data: "_data"
     },
     templateFormats: ["html", "md", "njk", "jpg", "css", "js"],

@@ -6,7 +6,13 @@ layout: layout.njk
 <div class="owner">
   <aside class="owner-col case-studies" aria-label="Case studies">
     <h2>Case Studies</h2>
-    <p class="col-note">Write-ups of things I have built. Coming soon.</p>
+    <p class="col-note">How I turned messy, real-world problems into shipped systems.</p>
+    <ul class="cs-col-list">
+      {% for study in collections.caseStudies %}
+      <li><a href="{{ study.url }}">{{ study.data.title }}</a></li>
+      {% endfor %}
+    </ul>
+    <p class="col-note"><a href="/case-studies/">all case studies →</a></p>
   </aside>
 
   <div class="owner-main">
@@ -17,7 +23,7 @@ layout: layout.njk
       onclick="dataLayer.push({'event': 'the-possums-have-clicked'});"
       id="awesome"
       class="possum"
-      src="/assets/1.jpg"
+      src="/assets/images/1.jpg"
     />
     <div><a href="/resume/">i sometimes have a job</a></div>
     <div><a href="/blog/">read my blog</a></div>
@@ -45,4 +51,4 @@ layout: layout.njk
   </aside>
 </div>
 
-<script src="/assets/homepage.js"></script>
+<script src="/assets/js/homepage.js"></script>
