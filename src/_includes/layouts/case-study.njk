@@ -2,7 +2,7 @@
 layout: layout.njk
 ---
 
-<a href="/case-studies/" class="back-link">← case studies</a>
+<a href="/case-studies/" class="back-link" id="cs-back">← back</a>
 
 <header class="cs-header">
   <span class="cs-kicker">Case Study</span>
@@ -49,6 +49,27 @@ layout: layout.njk
     var tabs = Array.prototype.slice.call(document.querySelectorAll(".cs-block"));
     var panels = Array.prototype.slice.call(document.querySelectorAll(".cs-panel"));
     if (!tabs.length) return;
+
+    // Back link: return to the page the reader came from when there is a
+    // same-origin referrer; otherwise fall back to the case studies index.
+    var back = document.getElementById("cs-back");
+    if (back) {
+      back.addEventListener("click", function (event) {
+        var referrer = document.referrer;
+        var fromSite = false;
+        if (referrer) {
+          try {
+            fromSite = new URL(referrer).origin === window.location.origin;
+          } catch (e) {
+            fromSite = false;
+          }
+        }
+        if (fromSite) {
+          event.preventDefault();
+          window.history.back();
+        }
+      });
+    }
 
     function activate(index) {
       tabs.forEach(function (tab, i) {
