@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>What happens when you click a link, hop by hop</title>
+    <title>Can you tell me about what happens in the browser when you click a link?</title>
 
     <!-- ====================================================================
          HOW THIS DECK IS PUT TOGETHER
@@ -243,10 +243,11 @@
              ================================================================ -->
         <section id="title">
           <span class="kicker">Web Fundamentals · Click to Bytes</span>
-          <h1>What happens when you click a link, hop by hop</h1>
+          <h1>Can you tell me about what happens in the browser when you click a link?</h1>
           <p class="lede">
-            One click, six hops. Here is what each layer actually does before
-            the first byte goes out.
+            Interviews are getting hard. For senior interviews, this question
+            never existed five years ago… but AI happened, and our lives are
+            harder for it.
           </p>
           <p class="byline">Sam Clark · cowabunga.dev</p>
           <div class="tags">
@@ -1023,11 +1024,14 @@ Content-Length: N
 
         <!-- ================================================================
              SLIDE 9 - CLOSING
-             The one-sentence interview version, then the two drill cards.
+             The one-sentence interview version, then the probes for notes.
              ================================================================ -->
         <section id="closing">
-          <span class="kicker">Closing · The Interview Version</span>
-          <h2>The one-sentence version, and the drill.</h2>
+          <span class="kicker">Closing</span>
+          <h2>Hopefully you never have to dig THIS deep into HTTP on an interview.</h2>
+          <p class="lede">
+            But if you do, something like this will head them off.
+          </p>
 
           <blockquote>
             <p>
@@ -1039,50 +1043,11 @@ Content-Length: N
             </p>
           </blockquote>
 
-          <div class="two-col">
-            <div class="card">
-              <h3>What is sent with the HTTP request?</h3>
-              <ul>
-                <li class="fragment">Request line: method, path + query, version.</li>
-                <li class="fragment">
-                  <code>Host</code>, <code>User-Agent</code>, <code>Accept</code>,
-                  <code>Accept-Encoding</code>, <code>Connection</code>,
-                  <code>Cookie</code>, <code>Origin</code>,
-                  <code>Authorization</code> when they apply.
-                </li>
-                <li class="fragment">
-                  POST adds a body; the <code>#fragment</code> never leaves the
-                  browser.
-                </li>
-              </ul>
-            </div>
-            <div class="card">
-              <h3>What is in a DNS request?</h3>
-              <ul>
-                <li class="fragment">A header with an id and a few flags: RD, AD, CD.</li>
-                <li class="fragment">The question: QNAME, QTYPE and QCLASS IN.</li>
-                <li class="fragment">
-                  The stub asks the recursive resolver over UDP/53 with RD=1,
-                  and falls back to TCP only if the answer got truncated.
-                </li>
-                <li class="fragment">
-                  Every answer carries a TTL. NXDOMAIN is cached too, bounded by
-                  the SOA minimum.
-                </li>
-              </ul>
-            </div>
-          </div>
-
           <aside class="notes">
             <p>
               This is the sentence to leave on the board. Say it once, then
               walk the deck back to front to check it: DNS, TCP, TLS, request,
               response, trace.
-            </p>
-            <p>
-              Drill: what is sent with the HTTP request, and what is in a DNS
-              request. Answer both out loud before clicking through the
-              fragments.
             </p>
             <p>
               Probes: where does the TTL live (in each answer record, and in
