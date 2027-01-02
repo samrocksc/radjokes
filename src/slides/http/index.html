@@ -245,8 +245,8 @@
           <span class="kicker">Web Fundamentals · Click to Bytes</span>
           <h1>What happens when you click a link, hop by hop</h1>
           <p class="lede">
-            One click, six hops, and the envelope each layer adds on the way
-            to the first byte.
+            One click, six hops. Here is what each layer actually does before
+            the first byte goes out.
           </p>
           <p class="byline">Sam Clark · cowabunga.dev</p>
           <div class="tags">
@@ -343,18 +343,20 @@
             <div class="card">
               <h3>What the one-liner hides</h3>
               <p>
-                <strong>No round trips.</strong> DNS, the TCP handshake (one
-                round trip) and TLS 1.3 (one round trip) all happen before the
-                first HTTP byte.
+                <strong>The round trips.</strong> Before a single HTTP byte
+                goes out, you have already paid for DNS, the TCP handshake (one
+                round trip) and TLS 1.3 (one round trip).
               </p>
               <p>
-                <strong>No failure modes.</strong> A closed port sends an RST in
-                microseconds; a filtered host stays silent until the deadline;
-                a missing route fails at the routing table.
+                <strong>The ways it fails.</strong> A closed port sends an RST
+                back in microseconds. A filtered host says nothing until the
+                deadline runs out. With no route at all, the kernel fails the
+                dial before a packet leaves.
               </p>
               <p>
-                <strong>No who-proves-what.</strong> TLS authenticates the
-                server to the client. The client is anonymous by default.
+                <strong>Who is proving what.</strong> TLS proves the server's
+                identity to the client. The client stays anonymous unless you
+                add mTLS on top.
               </p>
             </div>
           </div>
@@ -458,9 +460,11 @@
             <text x="612" y="228" text-anchor="middle" class="t-small">answer: A / AAAA + TTL</text>
           </svg>
           <p class="caption">
-            Browser and OS cache first, so repeat visits skip the walk. Cached
-            answer 10–30 ms; cold lookup 20–120 ms, the first RTT of the click.
-            One failure mode: NXDOMAIN, cached too, bounded by the SOA minimum TTL.
+            The browser cache and the OS cache answer first, so a repeat visit
+            never walks the chain at all. A cached answer costs 10–30 ms; a
+            cold lookup costs 20–120 ms and is the first round trip of the
+            click. When the name doesn't exist you get NXDOMAIN, which gets
+            cached too, for as long as the SOA's minimum TTL says.
           </p>
 
           <!-- HOP RAIL: the packet token lives in the DNS cell here. -->
@@ -563,8 +567,10 @@
                 </li>
               </ul>
               <p>
-                Duration is meaningful even when the error is non-nil. The
-                context is the one deadline; the dialer carries none of its own.
+                Keep the duration even when the error isn't nil: a refusal in
+                0.2 ms and a timeout at 400 ms are telling you different
+                things. The context is the only deadline; the dialer doesn't
+                set one of its own.
               </p>
             </div>
           </div>
@@ -653,25 +659,31 @@
             <div class="card">
               <h3>A public claim</h3>
               <p>
-                The chain is leaf → intermediates → root in the OS trust store,
-                and the hostname must match the SAN. Here: leaf
-                <code>CN=cowabunga.dev</code> → GTS WE1 → GTS Root R4 → GlobalSign.
+                The server sends the leaf and the intermediates; the root sits
+                in your OS trust store. Each link has to sign for the one below
+                it, and the name on the leaf has to match the name you asked
+                for. For cowabunga.dev that's the leaf
+                <code>CN=cowabunga.dev</code>, then GTS WE1, GTS Root R4 and
+                GlobalSign.
               </p>
             </div>
             <div class="card">
               <h3>A live proof</h3>
               <p>
-                <code>CertificateVerify</code> is a signature with the leaf's
-                private key over the handshake transcript: only the key holder
-                can make it, and it is bound to this handshake, not replayable.
+                <code>CertificateVerify</code> is a signature made with the
+                leaf's private key over the handshake transcript. Only whoever
+                holds that key can produce it, and it only fits this one
+                handshake, so a copied signature is worthless.
               </p>
             </div>
             <div class="card">
               <h3>Local trust</h3>
               <p>
-                <code>/etc/ssl/certs/ca-certificates.crt</code> on Debian, 112
-                roots: configured, not discovered on the wire. The client is
-                anonymous by default; mTLS is the mirror image.
+                On Debian the trust store is
+                <code>/etc/ssl/certs/ca-certificates.crt</code>, 112 roots. You
+                install it; it isn't discovered on the wire. And by default
+                only the server proves anything: the client stays anonymous,
+                which is what mTLS flips around.
               </p>
             </div>
           </div>
@@ -766,8 +778,8 @@ Connection: close\r\n
           </div>
 
           <div class="callout">
-            Host is not optional in HTTP/1.1: one IP answers for many names, and
-            Host picks which one.
+            Host isn't optional in HTTP/1.1. One IP can answer for thousands of
+            names, and this header is what tells it which site you meant.
           </div>
 
           <!-- HOP RAIL: packet moves to Request. -->
@@ -829,10 +841,13 @@ Content-Length: N
             <div class="card">
               <h3>Read the framing first</h3>
               <ul>
-                <li>Status line, headers, blank line; names are case-insensitive.</li>
                 <li>
-                  Framing before compression: reassemble a chunked body, then
-                  gunzip it whole.
+                  Status line first, then the headers, then a blank line. Header
+                  names are case-insensitive.
+                </li>
+                <li>
+                  Framing comes before compression: put the chunks back together
+                  first, then gunzip the whole body.
                 </li>
               </ul>
             </div>
@@ -970,14 +985,16 @@ Content-Length: N
                   <tr><td>Trans-Atlantic RTT</td><td>100 ms +</td></tr>
                 </table>
                 <p style="margin-top: 0.6em">
-                  Reuse, keep-alive and edge termination exist because of this.
+                  This table is why connection reuse, keep-alive and terminating
+                  TLS at the edge exist.
                 </p>
               </div>
               <div class="card" style="margin-top: 14px">
                 <p>
-                  <strong>The trace.</strong> One context, one deadline for the
-                  whole click, passed to every hop. <code>Trace.Do</code>
-                  records each phase's name, time and error, even on failure.
+                  <strong>The trace.</strong> One context carries one deadline
+                  for the whole click, and every hop gets that same deadline.
+                  <code>Trace.Do</code> writes down each phase's name, how long
+                  it took and what went wrong, failures included.
                 </p>
               </div>
             </div>
@@ -1014,11 +1031,11 @@ Content-Length: N
 
           <blockquote>
             <p>
-              DNS translates the name to an IP; IP routes packets to that
-              address; TCP turns packet flow into a reliable byte stream; TLS
-              wraps that stream in an authenticated, encrypted channel;
-              "upgrade" is really just a new pair of headers around the same
-              bytes.
+              DNS turns a name into an IP address. IP gets packets to that
+              address. TCP turns the packet flow into a reliable byte stream.
+              TLS wraps that stream in an encrypted channel where the other end
+              has proven who it is. HTTP is the text written on top of it
+              all.
             </p>
           </blockquote>
 
@@ -1042,14 +1059,15 @@ Content-Length: N
             <div class="card">
               <h3>What is in a DNS request?</h3>
               <ul>
-                <li class="fragment">Header: id plus flags RD, AD, CD.</li>
-                <li class="fragment">Question: QNAME, QTYPE, QCLASS IN.</li>
+                <li class="fragment">A header with an id and a few flags: RD, AD, CD.</li>
+                <li class="fragment">The question: QNAME, QTYPE and QCLASS IN.</li>
                 <li class="fragment">
-                  Stub to recursive resolver over UDP/53, RD=1; TCP only if
-                  truncated.
+                  The stub asks the recursive resolver over UDP/53 with RD=1,
+                  and falls back to TCP only if the answer got truncated.
                 </li>
                 <li class="fragment">
-                  Answers carry a TTL; NXDOMAIN is cached too (SOA minimum).
+                  Every answer carries a TTL. NXDOMAIN is cached too, bounded by
+                  the SOA minimum.
                 </li>
               </ul>
             </div>
