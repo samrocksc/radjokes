@@ -520,9 +520,9 @@
           <div class="two-col">
             <!-- SVG: two lifelines, three packets (SYN, SYN-ACK, ACK), one
                  RTT bracket from SYN sent to SYN-ACK received. -->
-            <svg class="diagram" viewBox="0 0 430 270" role="img" aria-label="TCP three-way handshake timeline between client and server">
+            <svg class="diagram" viewBox="0 0 430 260" role="img" aria-label="TCP three-way handshake timeline between client and server">
               <defs>
-                <marker id="arr-tcp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                <marker id="arr-tcp" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
                   <path d="M 0 0 L 10 5 L 0 10 z" fill="#000" />
                 </marker>
               </defs>
@@ -530,28 +530,28 @@
               <!-- lifelines: time runs down -->
               <text x="110" y="26" text-anchor="middle" class="t-title">client</text>
               <text x="330" y="26" text-anchor="middle" class="t-title">server</text>
-              <line class="dash" x1="110" y1="40" x2="110" y2="236" />
-              <line class="dash" x1="330" y1="40" x2="330" y2="236" />
+              <line class="dash" x1="110" y1="40" x2="110" y2="190" />
+              <line class="dash" x1="330" y1="40" x2="330" y2="190" />
 
               <!-- packet 1: SYN -->
-              <line class="line" x1="110" y1="64" x2="326" y2="64" marker-end="url(#arr-tcp)" />
+              <line class="line" x1="110" y1="64" x2="330" y2="64" marker-end="url(#arr-tcp)" />
               <text x="220" y="56" text-anchor="middle" class="t-small">SYN</text>
 
               <!-- packet 2: SYN-ACK -->
-              <line class="line" x1="330" y1="112" x2="114" y2="112" marker-end="url(#arr-tcp)" />
+              <line class="line" x1="330" y1="112" x2="110" y2="112" marker-end="url(#arr-tcp)" />
               <text x="220" y="104" text-anchor="middle" class="t-small">SYN-ACK</text>
 
               <!-- packet 3: ACK -->
-              <line class="line" x1="110" y1="160" x2="326" y2="160" marker-end="url(#arr-tcp)" />
+              <line class="line" x1="110" y1="160" x2="330" y2="160" marker-end="url(#arr-tcp)" />
               <text x="220" y="152" text-anchor="middle" class="t-small">ACK</text>
 
               <!-- one round trip: SYN sent to SYN-ACK received -->
-              <path class="line" d="M 68 64 H 76 V 112 H 68" />
-              <text x="54" y="88" text-anchor="middle" class="t-tiny" transform="rotate(-90 54 88)">1 RTT</text>
+              <path class="line" d="M 96 64 H 76 V 112 H 96" />
+              <text x="48" y="92" text-anchor="middle" class="t-tiny">1 RTT</text>
 
               <!-- what userland sees -->
-              <text x="220" y="206" text-anchor="middle" class="t-small">kernel does all three under one connect() syscall</text>
-              <text x="220" y="224" text-anchor="middle" class="t-small">userland gets a net.Conn, or a typed error</text>
+              <text x="220" y="224" text-anchor="middle" class="t-small">kernel does all three under one connect() syscall</text>
+              <text x="220" y="244" text-anchor="middle" class="t-small">userland gets a net.Conn, or a typed error</text>
             </svg>
 
             <div class="card">
