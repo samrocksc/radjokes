@@ -22,6 +22,10 @@
          carry the same five-cell hop rail with one .hop-packet token whose
          data-id is identical on every slide, so auto-animate tweens the
          packet from cell to cell.
+
+         SPEAKER NOTES: each slide has an <aside class="notes">. Put your
+         spoken script first, in a <p class="script"> paragraph in your own
+         words; the plain <p> paragraphs after it are the technical cues.
          ==================================================================== -->
 
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/samrocksc/cowabunga-slides@v1.0.0/vendor/reveal.js/dist/reset.css" />
@@ -364,9 +368,9 @@
 
           <aside class="notes">
             <p>
-              The one-liner is true: DNS, TCP, TLS, HTTP. What it leaves out is
-              the part the interview digs into: the round trips, the failure
-              modes, and who proves what.
+              The one-liner is true: DNS, TCP, TLS, HTTP. What it leaves out
+              is the cost: DNS 10 to 30 ms cached, TCP one round trip, TLS 1.3
+              one round trip, and the ways any of those can fail.
             </p>
             <p>
               DNS cached is 10 to 30 ms; TCP is one round trip; TLS 1.3 is one
@@ -716,8 +720,9 @@
             </p>
             <p>
               The trust store is local and configured, not discovered on the
-              wire. Encryption is to someone; authenticated means this someone.
-              The client is anonymous by default; mTLS is the mirror image.
+              wire. Encryption is to someone, and authentication is what
+              tells you who that someone is. The client stays anonymous by
+              default; mTLS is the mirror image.
             </p>
           </aside>
         </section>
@@ -774,7 +779,7 @@ Connection: close\r\n
               <text x="215" y="152" text-anchor="middle" class="t-small">encrypted bytes inside the TCP stream</text>
               <text x="215" y="182" text-anchor="middle" class="t-small">one IP, many names:</text>
               <text x="215" y="198" text-anchor="middle" class="t-small">Host tells the edge which one</text>
-              <text x="215" y="220" text-anchor="middle" class="t-tiny">the #fragment never leaves the browser</text>
+              <text x="215" y="220" text-anchor="middle" class="t-tiny">the #fragment is client-side only and is never sent</text>
             </svg>
           </div>
 
@@ -796,6 +801,12 @@ Connection: close\r\n
           </div>
 
           <aside class="notes">
+            <p class="script">
+              You may see some common things we use in code here such as \r
+              and \n. These are actually deconstructed inside your web server
+              (NGINX / Apache): its request parser reads the bytes one at a
+              time and treats 0x0D 0x0A as the end of a line.
+            </p>
             <p>
               The request line is method, path plus query, version: GET /
               HTTP/1.1. Headers that earn their place: Host, User-Agent,
@@ -808,14 +819,15 @@ Connection: close\r\n
               that ends the headers.
             </p>
             <p>
-              The #fragment never leaves the browser: the request line carries
-              the path only, the host rides in the Host header. In HTTP/2 and
-              HTTP/3 the same parts become pseudo-headers: :method, :path,
-              :authority, :scheme.
+              The #fragment is never sent. The browser keeps it for itself
+              (the scroll target or in-page route); the request line carries
+              only path and query, and the host rides in the Host header. In
+              HTTP/2 and HTTP/3 the same parts become pseudo-headers:
+              :method, :path, :authority, :scheme.
             </p>
             <p>
-              How to know it is right: the server answers with a status line,
-              so the request was parseable.
+              The proof it worked: the server answers with a status line,
+              which means it parsed the request.
             </p>
           </aside>
         </section>
@@ -926,10 +938,10 @@ Content-Length: N
             </p>
             <p>
               Compression happens after framing: a chunked response can also be
-              gzip. Decompress the reassembled body, not each chunk. A wire
-              client that reads before it knows which framing it is looking at
-              is reading blindly; a naive "read until the buffer is empty"
-              reader breaks on a keep-alive connection.
+              gzip. Decompress the reassembled body, not each chunk. A client
+              that reads before it knows the framing is guessing. Reading
+              until the buffer is empty only works because we sent
+              Connection: close; on a keep-alive connection it just hangs.
             </p>
           </aside>
         </section>
@@ -1055,6 +1067,51 @@ Content-Length: N
               304 mean (conditional request matched, send the cached copy);
               what does Host do at the edge (picks the vhost and the cache
               route).
+            </p>
+          </aside>
+        </section>
+
+        <!-- ================================================================
+             SLIDE 10 - REFERENCES: THE RFCS
+             Every hop points at its spec. Two cards: addressing and transport,
+             then security and HTTP.
+             ================================================================ -->
+        <section id="references">
+          <span class="kicker">References · The RFCs</span>
+          <h2>Every hop has a spec.</h2>
+          <p class="lede">If someone asks "where does it say that?", this is where.</p>
+
+          <div class="two-col">
+            <div class="card">
+              <h3>Names, addresses, transport</h3>
+              <ul>
+                <li><a href="https://www.rfc-editor.org/rfc/rfc1035">RFC 1035</a> · DNS</li>
+                <li><a href="https://www.rfc-editor.org/rfc/rfc3986">RFC 3986</a> · URI syntax (request target)</li>
+                <li><a href="https://www.rfc-editor.org/rfc/rfc9293">RFC 9293</a> · TCP</li>
+                <li><a href="https://www.rfc-editor.org/rfc/rfc8305">RFC 8305</a> · Happy Eyeballs v2 (address ordering)</li>
+                <li><a href="https://www.rfc-editor.org/rfc/rfc5737">RFC 5737</a> · TEST-NET addresses used in tests</li>
+              </ul>
+            </div>
+            <div class="card">
+              <h3>Security and HTTP</h3>
+              <ul>
+                <li><a href="https://www.rfc-editor.org/rfc/rfc8446">RFC 8446</a> · TLS 1.3</li>
+                <li><a href="https://www.rfc-editor.org/rfc/rfc9110">RFC 9110</a> · HTTP semantics</li>
+                <li><a href="https://www.rfc-editor.org/rfc/rfc9112">RFC 9112</a> · HTTP/1.1 message syntax (§2 CRLF)</li>
+                <li><a href="https://www.rfc-editor.org/rfc/rfc1952">RFC 1952</a> · GZIP (Content-Encoding)</li>
+              </ul>
+            </div>
+          </div>
+
+          <aside class="notes">
+            <p class="script">
+              If someone asks where any of this is written down: every hop has
+              its RFC. The two you'll actually quote in an interview are 9112
+              for HTTP/1.1 syntax and 8446 for TLS 1.3.
+            </p>
+            <p>
+              Reading tip: skim the abstract, then the security considerations.
+              RFC 9112 §2 is the one that defines CRLF line endings.
             </p>
           </aside>
         </section>
