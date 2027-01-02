@@ -223,6 +223,17 @@ img {
   transform: scale(1.05);
 }
 
+.anti-social {
+  background: none;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  font: inherit;
+  color: #000000;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
 /* Work mode: the anti-social link toggles a three column portfolio layout.
    Left: case studies. Middle: the usual jokey homepage (30% narrower than
    the sides). Right: presentations. Stacks to one column on mobile.

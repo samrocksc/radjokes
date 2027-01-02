@@ -55,10 +55,7 @@ const setWorkMode = (on) => {
 };
 
 if (antiSocial) {
-  antiSocial.addEventListener("click", (event) => {
-    // Modified clicks still follow the Mastodon link.
-    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-    event.preventDefault();
+  antiSocial.addEventListener("click", () => {
     const on = !document.body.classList.contains("work-mode");
     setWorkMode(on);
     history.replaceState(null, "", on ? workHash : window.location.pathname + window.location.search);
