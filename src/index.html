@@ -4,24 +4,47 @@ layout: layout.njk
 ---
 
 <div class="owner">
-  <wc-markdown class="dude"># Sup Dudes</wc-markdown>
-  <wc-markdown class="jokes" id="jokerville"></wc-markdown>
-  <img
-    alt="A picture of a possum"
-    onclick="dataLayer.push({'event': 'the-possums-have-clicked'});"
-    id="awesome"
-    class="possum"
-    src="/assets/1.jpg"
-  />
-  <div><a href="/resume/">i sometimes have a job</a></div>
-  <div><a href="/blog/">read my blog</a></div>
+  <aside class="owner-col case-studies" aria-label="Case studies">
+    <h2>Case Studies</h2>
+    <p class="col-note">Write-ups of things I have built. Coming soon.</p>
+  </aside>
 
-  <div>
-    <a href="https://github.com/samrocksc/radjokes">update my site</a>
+  <div class="owner-main">
+    <wc-markdown class="dude"># Sup Dudes</wc-markdown>
+    <wc-markdown class="jokes" id="jokerville"></wc-markdown>
+    <img
+      alt="A picture of a possum"
+      onclick="dataLayer.push({'event': 'the-possums-have-clicked'});"
+      id="awesome"
+      class="possum"
+      src="/assets/1.jpg"
+    />
+    <div><a href="/resume/">i sometimes have a job</a></div>
+    <div><a href="/blog/">read my blog</a></div>
+
+    <div>
+      <a href="https://github.com/samrocksc/radjokes">update my site</a>
+    </div>
+    <div>
+      <a
+        rel="me"
+        id="anti-social"
+        class="anti-social"
+        href="https://fosstodon.org/@samrocksc"
+        aria-controls="owner"
+        aria-pressed="false"
+        title="Toggle work mode"
+        >anti-social</a
+      >
+    </div>
   </div>
-  <div>
-    <a rel="me" href="https://fosstodon.org/@samrocksc">anti-social</a>
-  </div>
+
+  <aside class="owner-col presentations" aria-label="Presentations">
+    <h2>Presentations</h2>
+    <ul>
+      <li><a href="/slides/">Slides and talks</a></li>
+    </ul>
+  </aside>
 </div>
 
 <script src="/assets/homepage.js"></script>

@@ -54,7 +54,7 @@ h4 {
   padding: 20px;
   background-color: white;
   border: 2px solid #000000;
-  transition: box-shadow 0.3s ease-out;
+  transition: box-shadow 0.3s ease-out, width 0.45s ease, margin 0.45s ease;
 }
 
 @media only screen and (max-width: 768px) {
@@ -149,12 +149,11 @@ h4 {
 }
 
 .owner {
-  display: -webkit-flex;
-  display: flex;
-  -webkit-flex-direction: column;
-  flex-direction: column;
-  -webkit-align-items: center;
-  align-items: center;
+  display: grid;
+  grid-template-columns: 0fr 1fr 0fr;
+  column-gap: 0;
+  align-items: start;
+  transition: grid-template-columns 0.45s ease, column-gap 0.45s ease;
 }
 
 img {
@@ -222,4 +221,109 @@ img {
   background-clip: text;
   color: transparent;
   transform: scale(1.05);
+}
+
+/* Work mode: the anti-social link toggles a three column portfolio layout.
+   Left: case studies. Middle: the usual jokey homepage (30% narrower than
+   the sides). Right: presentations. Stacks to one column on mobile.
+   The grid tracks start collapsed (0fr) and ease open, so the whole page
+   widens and the three columns slide in rather than snapping. */
+.owner-col {
+  min-width: 0;
+  overflow: hidden;
+  opacity: 0;
+  visibility: hidden;
+  padding: 0;
+  border: 0 solid transparent;
+  background-color: transparent;
+  box-shadow: 5px 5px 0px transparent;
+  transition:
+    opacity 0.35s ease,
+    padding 0.45s ease,
+    border-width 0.45s ease,
+    border-color 0.45s ease,
+    box-shadow 0.45s ease,
+    visibility 0s linear 0.45s;
+}
+
+.owner-main {
+  display: -webkit-flex;
+  display: flex;
+  -webkit-flex-direction: column;
+  flex-direction: column;
+  -webkit-align-items: center;
+  align-items: center;
+  min-width: 0;
+  width: 100%;
+}
+
+body.work-mode .container {
+  width: 92%;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+body.work-mode .owner {
+  grid-template-columns: 1fr 0.7fr 1fr;
+  column-gap: 2rem;
+}
+
+body.work-mode .owner-col {
+  opacity: 1;
+  visibility: visible;
+  padding: 1rem;
+  border: 2px solid #000000;
+  background-color: #ffffff;
+  box-shadow: 5px 5px 0px #000000;
+  transition:
+    opacity 0.35s ease 0.1s,
+    padding 0.45s ease,
+    border-width 0.45s ease,
+    border-color 0.45s ease,
+    box-shadow 0.45s ease,
+    visibility 0s;
+}
+
+body.work-mode .owner-main {
+  -webkit-align-items: flex-start;
+  align-items: flex-start;
+}
+
+body.work-mode .possum {
+  width: 100%;
+  margin: 1rem 0;
+}
+
+body.work-mode .owner-col h2 {
+  font-size: 1.3em;
+  margin-top: 0;
+}
+
+.owner-col ul {
+  list-style: none;
+  padding-left: 0;
+}
+
+.owner-col li {
+  margin: 0.5rem 0;
+}
+
+.col-note {
+  font-size: 0.95em;
+}
+
+@media only screen and (max-width: 768px) {
+  body.work-mode .container {
+    width: 100%;
+    margin: 0;
+  }
+
+  body.work-mode .owner {
+    grid-template-columns: 1fr;
+    row-gap: 1rem;
+  }
+
+  body.work-mode .owner-col {
+    box-shadow: none;
+  }
 }
